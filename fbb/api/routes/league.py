@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request, status
 
+from ... import notes as league_notes
 from ...report import build_report
 from .. import presenters, schemas
 from ..deps import EngineDep, LeagueServiceDep, SnapshotDep
@@ -45,3 +46,16 @@ def activity(engine: EngineDep, limit: Annotated[int, Query(ge=1, le=100)] = 25)
 @router.get("/report", response_model=schemas.Report)
 def report(engine: EngineDep):
     return schemas.Report(markdown=build_report(engine))
+
+
+@router.get("/notes", response_model=schemas.LeagueNotes)
+def get_notes():
+    return schemas.LeagueNotes(text=league_notes.load_notes())
+
+
+@router.put("/notes", response_model=schemas.LeagueNotes)
+def put_notes(body: schemas.LeagueNotes):
+    try:
+        return schemas.LeagueNotes(text=league_notes.save_notes(body.text))
+    except ValueError as e:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(e)) from e

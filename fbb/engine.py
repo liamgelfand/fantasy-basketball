@@ -13,6 +13,7 @@ from .analysis import (
     category_weights,
     daily_starters,
     expected_games,
+    plan_days,
     plan_moves,
     project_matchup,
     simulate,
@@ -41,14 +42,43 @@ ROS_WEIGHT = 0.5
 CAT_WEEK_UNIT = 0.15
 GAMES_PER_WEEK = 3.5
 # Move labels: a move "helps now" above this matchup gain, and is a long-term upgrade at this much
-# rest-of-season value (z).
-HELPS_NOW_CATS, HELPS_NOW_POINTS = 0.05, 1.0
+# rest-of-season value (z). The same bar is the least a planned move must add: 0.05 expected categories
+# was within projection noise and filled the plan with marginal adds.
+HELPS_NOW_CATS, HELPS_NOW_POINTS = 0.10, 1.0
 LONG_TERM_EDGE = 0.5
+# Notes shown with one move: the most useful few, not every flag that applies.
+MAX_MOVE_NOTES = 3
 # Drop candidates: the DROP_POOL lowest hold values, plus anyone flagged (long injury, shrinking or
 # small role) up to DROP_POOL_MAX in all.
 DROP_POOL = 4
 DROP_POOL_MAX = 7
 LOW_MINUTES = 18.0
+
+
+def tidy_notes(notes: list[str], limit: int) -> list[str]:
+    """Drop repeats, keep the first `limit` (callers put the most important first)."""
+    return list(dict.fromkeys(notes))[:limit]
+
+
+def match_to_slots(players: list[PlayerInfo], targets: list[PlayerInfo]) -> dict[int, PlayerInfo | None]:
+    """Pair each of `players` with a different one of `targets` whose lineup slot he can fill (maximum
+    matching via augmenting paths, earlier players first). Players left over map to None."""
+    owner: dict[int, PlayerInfo] = {}  # target id -> player holding it
+
+    def place(p: PlayerInfo, seen: set[int]) -> bool:
+        for t in targets:
+            if t.id in seen or not p.can_fill(t.lineup_slot):
+                continue
+            seen.add(t.id)
+            if t.id not in owner or place(owner[t.id], seen):
+                owner[t.id] = p
+                return True
+        return False
+
+    for p in players:
+        place(p, set())
+    held = {p.id: t for t in targets if (p := owner.get(t.id))}
+    return {p.id: held.get(p.id) for p in players}
 
 
 class Engine:
@@ -189,9 +219,10 @@ class Engine:
         return out - self.replacement_level * (len(add) - len(drop))
 
     def move_notes(self, add: list[PlayerInfo], drop: list[PlayerInfo], gain: float) -> list[str]:
-        """Why a move scores the way it does: horizon, role/minutes, injuries, schedule."""
+        """Why a move scores the way it does, at most MAX_MOVE_NOTES lines: waivers, horizon, then the one
+        thing that most changes a player's outlook (injury timeline, else a role change), then schedule."""
+        notes = [f"{p.name} is on waivers: a claim that processes later, not an instant add." for p in add if p.on_waivers]
         ros_delta = self.ros_delta(add, drop)
-        notes = []
         tag = self.outlook(gain, ros_delta)
         if tag == "streamer":
             notes.append(f"Streamer: helps this matchup only ({ros_delta:+.1f} rest-of-season value).")
@@ -200,15 +231,13 @@ class Engine:
         elif tag == "both":
             notes.append(f"Helps this matchup and long term ({ros_delta:+.1f} rest-of-season value).")
         for p in add + drop:
-            if p.minutes_trend:
-                notes.append(f"{p.name}: {p.projection_note}")
-            if note := self.availability_note(p):
+            if note := self.availability_note(p) or (f"{p.name}: {p.projection_note}" if p.minutes_trend else None):
                 notes.append(note)
         if len(add) == 1 and len(drop) == 1:
             ga, gd = (len(p.game_days & set(self.short_periods)) for p in (add[0], drop[0]))
             if abs(ga - gd) >= 2:
                 notes.append(f"Next 2 weeks: {add[0].name} has {ga} games, {drop[0].name} {gd}.")
-        return notes
+        return tidy_notes(notes, MAX_MOVE_NOTES)
 
     @cached_property
     def matchup_now(self):
@@ -244,10 +273,21 @@ class Engine:
     def first_game_day(self, p: PlayerInfo) -> int | None:
         return next((sp for sp in self.move_days if sp in p.game_days), None)
 
+    def move_sp(self, add: list[PlayerInfo]) -> int | None:
+        """The day a move is counted from: the earliest first game among the adds (a dropped player keeps the
+        games before it), else the first day a move can still count. The Simulator, the free agent board and
+        the plan all date a move this way, so one move scores the same everywhere."""
+        days = [d for p in add if (d := self.first_game_day(p)) is not None]
+        return min(days) if days else (self.move_days[0] if self.move_days else None)
+
     def simulate(self, add: list[PlayerInfo], drop: list[PlayerInfo], on_sp: int | None = None,
                  explain: bool = True) -> MoveResult:
+        """Re-project the matchup after a move, counted from `on_sp` (default: move_sp)."""
+        if on_sp is None:
+            on_sp = self.move_sp(add)
         result = simulate(self.data, self.projection, self.data.my_team.roster, add, drop,
                           self.matchup_now[1], self.valuer, self.start_rank, self.data.roster_size, on_sp)
+        result.on_date = self.data.sp_date(on_sp) if on_sp is not None else None
         if explain:
             result.notes += self.move_notes(add, drop, self.matchup_gain(result))
         return result
@@ -283,7 +323,7 @@ class Engine:
 
         The move is timed for the add's first game day, so the dropped player keeps any games before it.
         """
-        on_sp = self.first_game_day(add)
+        on_sp = self.move_sp([add])
         if self.has_open_spot:
             return None, self.simulate([add], [], on_sp)
         best = None
@@ -418,7 +458,8 @@ class Engine:
                           drop_pool=DROP_POOL, hold={p.id: self.hold_value(p) for p in roster + fas},
                           flagged={p.id for p in self.drop_pool[DROP_POOL:]})
         for m in plan.moves:
-            m.result.notes += self.move_notes([m.add], [m.drop] if m.drop else [], m.gain)
+            m.result.notes = tidy_notes(m.result.notes + self.move_notes([m.add], [m.drop] if m.drop else [], m.gain),
+                                        MAX_MOVE_NOTES + 1)
         if self.data.today_started():
             plan.notes.append("Today's games have tipped, so the plan starts tomorrow.")
         if self.adds_left is None and len(plan.moves) >= max_adds:
@@ -451,7 +492,11 @@ class Engine:
     # ---------- daily lineup ----------
 
     def lineup_check(self) -> dict:
-        """Compare today's ESPN lineup to the best legal lineup (only meaningful before tip-off)."""
+        """Compare today's ESPN lineup to the best legal lineup (only meaningful before tip-off).
+
+        Each bench player who belongs in the lineup is paired with an idle starter whose slot he can
+        actually fill (a bipartite match, not list order); with none, he just fills an empty slot.
+        """
         sp = self.data.today_sp
         roster = self.data.my_team.roster
         day = self.data.sp_date(sp)
@@ -459,17 +504,43 @@ class Engine:
         best = {p.id for p in daily_starters(healthy, sp, self.data.lineup_slots, self.start_rank)}
         starting = [p for p in roster if p.lineup_slot not in ("BE", "IR", "")]
         # Only flag swaps that gain a game: bench players in the best lineup, and the idle starters they replace.
-        start = [p.name for p in roster if p.id in best and p.lineup_slot in ("BE", "")]
-        idle = [f"{p.name} ({'no game' if sp not in p.game_days else p.injury_status})"
-                for p in starting if p.id not in best]
-        ir_eligible = [p.name for p in roster if p.injury_status in ("OUT", "INJURY_RESERVE") and p.lineup_slot != "IR"]
+        to_start = sorted((p for p in roster if p.id in best and p.lineup_slot in ("BE", "")), key=self.near_value, reverse=True)
+        idle = [p for p in starting if p.id not in best]
+        replaced = match_to_slots(to_start, idle)
+        why = lambda p: "no game" if sp not in p.game_days else p.injury_status
         return {
             "date": str(day),
             "games_started": self.data.today_started(),
-            "start": start,
-            "bench": idle[:len(start)] if start else [],
-            "starting_but_not_playing": idle,
-            "ir_candidates": ir_eligible,
+            "start": [p.name for p in to_start],
+            "swaps": [{"start": p.name, "replaces": r.name if r else None, "slot": r.lineup_slot if r else None,
+                       "why": why(r) if r else None} for p in to_start for r in [replaced[p.id]]],
+            "starting_but_not_playing": [f"{p.name} ({why(p)})" for p in idle],
+            "ir_candidates": [p.name for p in roster if p.injury_status in ("OUT", "INJURY_RESERVE") and p.lineup_slot != "IR"],
+        }
+
+    def today_summary(self) -> dict:
+        """Today at a glance: who on my roster has a game and who starts, empty slots, and the opponent's starts."""
+        sp = self.data.today_sp
+        day = self.data.sp_date(sp)
+        rank = self.start_rank
+        mine = plan_days(self.data.my_team.roster, [sp], self.data, rank)[0]
+        opp = self.projection.opponent
+        theirs = plan_days(opp.roster, [sp], self.data, rank)[0] if opp else None
+        started = set(mine.started)
+        players = []
+        for p in sorted(self.data.my_team.roster, key=self.near_value, reverse=True):
+            if sp not in p.game_days:
+                continue
+            out = p.is_injured_reserve or p.availability(day) <= 0
+            players.append({"id": p.id, "name": p.name, "status": p.injury_status, "slot": p.lineup_slot or None,
+                            "role": "out" if out else "starts" if p.name in started else "bench"})
+        return {
+            "date": str(day),
+            "games_started": self.data.today_started(),
+            "players": players,
+            "open_slots": mine.open_slot_names,
+            "opp_starts": len(theirs.started) if theirs else None,
+            "opp_open_slots": theirs.open_slots if theirs else None,
         }
 
     # ---------- trades ----------
@@ -480,7 +551,10 @@ class Engine:
             return {c: round(sum(stat(p, c) for p in players), 2) for c in cats}
         give_z = {c: sum(self.valuer.z(p)[c] for p in give) for c in cats}
         get_z = {c: sum(self.valuer.z(p)[c] for p in get) for c in cats}
-        roster_after = len(self.data.my_team.roster) - len(give) + len(get)
+        # Active players I'd hold after the trade vs roster spots (not vs how many are on the roster now):
+        # IR players don't use a spot, and a bench player I'm keeping still does.
+        give_ids = {p.id for p in give}
+        roster_after = len([p for p in self.data.my_team.roster if not p.is_injured_reserve and p.id not in give_ids]) + len(get)
         return {
             "give": [self.player_summary(p) for p in give],
             "get": [self.player_summary(p) for p in get],
@@ -493,7 +567,9 @@ class Engine:
             "ros_games_change": sum(self.ros_games(p) for p in get) - sum(self.ros_games(p) for p in give),
             "roster_count_after": roster_after,
             "roster_spots": self.data.roster_size,
-            "this_matchup": asdict(self.simulate(get, give, explain=False)) if self.projection.opponent else None,
+            "roster_overflow": max(0, roster_after - self.data.roster_size),
+            "this_matchup": asdict(self.simulate(get, give, self.move_days[0] if self.move_days else None, explain=False))
+            if self.projection.opponent else None,
             "punted_categories": sorted(self.cfg.punt_categories),
         }
 

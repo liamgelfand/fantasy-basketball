@@ -91,3 +91,16 @@ export function useRefresh() {
     onSuccess: () => client.invalidateQueries({ queryKey: ['league'] }),
   })
 }
+
+/** League notes aren't part of the ESPN snapshot, so they aren't keyed by its settings. */
+export function useNotes() {
+  return useQuery({ queryKey: ['notes'], queryFn: api.notes })
+}
+
+export function useSaveNotes() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (text: string) => api.saveNotes(text),
+    onSuccess: (saved) => client.setQueryData(['notes'], saved),
+  })
+}

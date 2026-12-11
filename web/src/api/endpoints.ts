@@ -4,6 +4,7 @@ import type {
   AssistantEvent,
   FreeAgentBoard,
   LeagueMeta,
+  LeagueNotes,
   Matchup,
   MovePlan,
   MoveResult,
@@ -38,6 +39,8 @@ export const api = {
   simulate: (s: SnapshotParams, add: string[], drop: string[]) => post<MoveResult>('/simulate', s, { add, drop }),
   evaluateTrade: (s: SnapshotParams, partnerId: number, give: string[], getPlayers: string[]) =>
     post<TradeResult>('/trades/evaluate', s, { partner_id: partnerId, give, get: getPlayers }),
+  notes: () => request<LeagueNotes>('GET', buildUrl('/notes')),
+  saveNotes: (text: string) => request<LeagueNotes>('PUT', buildUrl('/notes'), { text }),
   refresh: () => request<void>('POST', buildUrl('/refresh')),
 
   createChat: (s: SnapshotParams) => post<{ id: string }>('/assistant/sessions', s),

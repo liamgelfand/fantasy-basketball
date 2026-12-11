@@ -1,10 +1,12 @@
-import { Badge, Group, Paper, Stack, Text, Timeline, Title } from '@mantine/core'
-import { IconCalendarEvent, IconInfoCircle } from '@tabler/icons-react'
+import { Badge, Box, Checkbox, Group, Paper, Stack, Text, Title } from '@mantine/core'
+import { IconInfoCircle } from '@tabler/icons-react'
+import { useState } from 'react'
 import { useMovePlan } from '../../api/queries'
 import type { MovePlan, PlannedMove } from '../../api/types'
 import { QueryState } from '../../components/QueryState'
 import { longDate, pct, signed } from '../../lib/format'
 import { PlayerLink } from '../player/PlayerLink'
+import { loadDone, saveDone, stepKey, toggled, type Done } from './checklist'
 
 export function MovePlanCard({ isPoints }: { isPoints: boolean }) {
   const plan = useMovePlan()
@@ -20,8 +22,14 @@ function dayLabel(m: PlannedMove): string {
   return m.date ? longDate(m.date) : 'Later'
 }
 
-function PlanView({ plan, isPoints }: { plan: MovePlan; isPoints: boolean }) {
+export function PlanView({ plan, isPoints }: { plan: MovePlan; isPoints: boolean }) {
   const digits = isPoints ? 1 : 2
+  const [done, setDone] = useState<Done>(() => loadDone())
+  const tick = (key: string) => {
+    const next = toggled(done, key)
+    setDone(next)
+    saveDone(next)
+  }
   return (
     <Paper>
       <Group justify="space-between" mb="xs" wrap="wrap">
@@ -49,47 +57,59 @@ function PlanView({ plan, isPoints }: { plan: MovePlan; isPoints: boolean }) {
           No add/drop improves this matchup enough to recommend.
         </Text>
       ) : (
-        <Timeline bulletSize={22} lineWidth={2} active={plan.moves.length - 1} mt="sm">
-          {plan.moves.map((m, i) => (
-            <Timeline.Item
-              key={`${m.add_id}-${i}`}
-              bullet={<IconCalendarEvent size={12} />}
-              title={
-                <Group gap={6} wrap="wrap">
-                  <Text fw={700} size="sm">
-                    {dayLabel(m)}:
-                  </Text>
-                  <Text size="sm">
-                    add <PlayerLink id={m.add_id}>{m.add}</PlayerLink> ({m.add_positions.join('/')})
-                    {m.drop ? (
-                      <>
-                        , drop <b>{m.drop}</b>
-                      </>
-                    ) : (
-                      ', no drop needed'
-                    )}
-                  </Text>
-                  {m.fills.length > 0 && (
-                    <Badge size="sm" variant="light" color="court">
-                      fills empty {m.fills.join('/')}
-                    </Badge>
-                  )}
-                  <Badge size="sm" variant="light" color="teal">
-                    {signed(m.matchup_gain, digits)} {plan.gain_label.replace(/ gain$/, '')}
-                  </Badge>
+        <Box component="ol" m={0} mt="sm" p={0} style={{ listStyle: 'none' }}>
+          {plan.moves.map((m, i) => {
+            const key = stepKey(m)
+            const isDone = key in done
+            return (
+              <Box component="li" key={`${key}-${i}`} mb="sm" opacity={isDone ? 0.55 : 1}>
+                <Group gap="sm" wrap="nowrap" align="flex-start">
+                  <Checkbox
+                    mt={2}
+                    checked={isDone}
+                    onChange={() => tick(key)}
+                    aria-label={`Done: step ${i + 1}`}
+                  />
+                  <Stack gap={0}>
+                    <Group gap={6} wrap="wrap">
+                      <Text fw={700} size="sm">
+                        {i + 1}. {dayLabel(m)}:
+                      </Text>
+                      <Text size="sm" td={isDone ? 'line-through' : undefined}>
+                        add <PlayerLink id={m.add_id}>{m.add}</PlayerLink> ({m.add_positions.join('/')})
+                        {m.drop ? (
+                          <>
+                            , drop <b>{m.drop}</b>
+                          </>
+                        ) : (
+                          ', no drop needed'
+                        )}
+                      </Text>
+                      {m.on_waivers && (
+                        <Badge size="sm" variant="light" color="orange" title="A claim that processes later, not an instant add">
+                          Waivers
+                        </Badge>
+                      )}
+                      {m.fills.length > 0 && (
+                        <Badge size="sm" variant="light" color="court">
+                          fills empty {m.fills.join('/')}
+                        </Badge>
+                      )}
+                      <Badge size="sm" variant="light" color="teal">
+                        {signed(m.matchup_gain, digits)} {plan.gain_label.replace(/ gain$/, '')}
+                      </Badge>
+                    </Group>
+                    {m.notes.map((n) => (
+                      <Text key={n} size="xs" c="dimmed">
+                        {n}
+                      </Text>
+                    ))}
+                  </Stack>
                 </Group>
-              }
-            >
-              <Stack gap={0}>
-                {m.notes.map((n) => (
-                  <Text key={n} size="xs" c="dimmed">
-                    {n}
-                  </Text>
-                ))}
-              </Stack>
-            </Timeline.Item>
-          ))}
-        </Timeline>
+              </Box>
+            )
+          })}
+        </Box>
       )}
       {plan.notes.map((n) => (
         <Group key={n} gap={4} mt="xs" wrap="nowrap" align="flex-start">

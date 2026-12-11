@@ -96,7 +96,16 @@ function BoardView({ board, isPoints }: { board: FreeAgentBoard; isPoints: boole
         key: 'add_date',
         label: 'Add on',
         sortValue: (r) => r.add_date ?? '',
-        render: (r) => (r.add_date ? shortDate(r.add_date) : '-'),
+        render: (r) => (
+          <Group gap={4} wrap="nowrap">
+            {r.add_date ? shortDate(r.add_date) : '-'}
+            {r.on_waivers && (
+              <Badge size="xs" variant="light" color="orange" title="A claim that processes later, not an instant add">
+                Waivers
+              </Badge>
+            )}
+          </Group>
+        ),
       },
       {
         key: 'outlook',

@@ -75,6 +75,7 @@ def matchup(engine: Engine) -> s.Matchup:
         days=days,
         schedule=_schedule(engine, me.roster),
         lineup=_lineup(engine),
+        today=_today(engine),
     )
 
 
@@ -99,7 +100,12 @@ def _schedule(engine: Engine, roster: list[PlayerInfo]) -> s.ScheduleGrid:
 def _lineup(engine: Engine) -> s.LineupAdvice:
     lc = engine.lineup_check()
     return s.LineupAdvice(date=dt.date.fromisoformat(lc["date"]), games_started=lc["games_started"],
-                          start=lc["start"], bench=lc["bench"], ir_candidates=lc["ir_candidates"])
+                          swaps=[s.LineupSwap(**w) for w in lc["swaps"]], ir_candidates=lc["ir_candidates"])
+
+
+def _today(engine: Engine) -> s.Today:
+    t = engine.today_summary()
+    return s.Today(**{**t, "date": dt.date.fromisoformat(t["date"]), "players": [s.TodayPlayer(**p) for p in t["players"]]})
 
 
 # ---------------------------------------------------------------- players
@@ -150,6 +156,7 @@ def free_agents(engine: Engine, position: str | None, include_injured: bool) -> 
             best_drop=r["drop"].name if r["drop"] else None,
             add_date=engine.data.sp_date(r["add_sp"]) if r["add_sp"] is not None else None,
             low_sample=p.gp < 5 and p.window in ("model", "blend"),
+            on_waivers=p.on_waivers,
             outlook=r["outlook"],
             notes=r["result"].notes,
         ))
@@ -195,7 +202,7 @@ def move_result(engine: Engine, res: MoveResult) -> s.MoveResultOut:
         win_prob_before=res.win_prob_before, win_prob_after=res.win_prob_after,
         matchup_gain=round(engine.matchup_gain(res), 3),
         games_delta=res.games_delta, season_value_delta=res.season_value_delta,
-        category_deltas=res.category_deltas, projected_delta=res.projected_delta, notes=res.notes,
+        category_deltas=res.category_deltas, projected_delta=res.projected_delta, notes=res.notes, on_date=res.on_date,
     )
 
 
@@ -205,7 +212,7 @@ def move_plan(engine: Engine) -> s.MovePlanOut:
         gain_label="Proj FPTS gain" if engine.data.is_points else "Exp cats gain",
         moves=[s.PlannedMoveOut(
             date=m.date, is_today=m.sp == engine.data.today_sp, add_id=m.add.id, add=m.add.name,
-            add_positions=[x for x in m.add.eligible_slots if x in POSITIONS],
+            add_positions=[x for x in m.add.eligible_slots if x in POSITIONS], on_waivers=m.add.on_waivers,
             drop=m.drop.name if m.drop else None, fills=m.fills, matchup_gain=round(m.gain, 3),
             win_prob_after=m.result.win_prob_after, notes=m.result.notes,
         ) for m in plan.moves],
@@ -238,7 +245,7 @@ def trade(engine: Engine, give: list[PlayerInfo], get: list[PlayerInfo]) -> s.Tr
         matchup_change=round(change, 2) if change is not None else None,
         per_game_change=per_game,
         z_change=result["z_change_by_category"],
-        roster_overflow=max(0, result["roster_count_after"] - len(engine.data.my_team.roster)),
+        roster_overflow=result["roster_overflow"],
     )
 
 

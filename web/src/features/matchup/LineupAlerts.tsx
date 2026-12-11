@@ -3,18 +3,34 @@ import { IconFirstAidKit, IconSwitchHorizontal } from '@tabler/icons-react'
 import type { Matchup } from '../../api/types'
 
 export function LineupAlerts({ lineup }: { lineup: Matchup['lineup'] }) {
-  if (!lineup.start.length && !lineup.ir_candidates.length) return null
+  if (!lineup.swaps.length && !lineup.ir_candidates.length) return null
   return (
     <Stack gap="xs">
-      {lineup.start.length > 0 && (
+      {lineup.swaps.length > 0 && (
         <Alert
           color="court"
           variant="light"
           icon={<IconSwitchHorizontal />}
           title={lineup.games_started ? "Today's lineup (games already started)" : "Fix today's lineup"}
         >
-          Start <b>{lineup.start.join(', ')}</b>
-          {lineup.bench.length > 0 && <> over {lineup.bench.join(', ')}</>}.
+          <Stack gap={2}>
+            {lineup.swaps.map((w) => (
+              <div key={w.start}>
+                Start <b>{w.start}</b>
+                {w.replaces ? (
+                  <>
+                    {' '}
+                    in place of {w.replaces}
+                    {w.slot && ` (${w.slot})`}
+                    {w.why && `: ${w.why}`}
+                  </>
+                ) : (
+                  ' in an open slot'
+                )}
+                .
+              </div>
+            ))}
+          </Stack>
         </Alert>
       )}
       {lineup.ir_candidates.map((name) => (

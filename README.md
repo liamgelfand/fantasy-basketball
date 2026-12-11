@@ -51,6 +51,9 @@ python -m fbb serve            # http://localhost:8000  (API docs at /api/docs)
 ```
 
 Pages: Matchup, Roster, Free agents, Simulator, Trades, League, Ask Claude (chat), and Report.
+The Matchup page opens with a **Today** panel: who plays and starts today, empty slots, lineup swaps (matched by position)
+and today's planned moves. The add/drop plan is a numbered checklist you can tick off as you make each move in ESPN.
+**League notes** (Settings, in the side bar) is free text for your own rules and habits; Claude reads it with every question.
 Click any player name for a card with every stat window, upcoming games, and ESPN news.
 ESPN data is cached for 10 minutes; use the refresh button in the header for the latest.
 
@@ -100,7 +103,7 @@ Checks (CI runs all of them on every push): `ruff check .` and `python -m pytest
 |---|---|---|
 | `python -m fbb check` | Validate config, show categories, slots, matchup dates | no |
 | `python -m fbb report` | Full report, saved to `reports/` | no |
-| `python -m fbb report --ai` | Report + Claude's game plan (checks news and the web, simulates moves) | yes |
+| `python -m fbb report --ai` | Report + Claude's game plan (loads the matchup and plan sections, checks news and the web) | yes |
 | `python -m fbb ask "should I drop X for Y?"` | One question, answered with tool calls | yes |
 | `python -m fbb chat` | Conversation with follow-ups | yes |
 | `python -m fbb json matchup` | Raw structured data (`matchup`, `roster`, `free-agents`, `moves`, `standings`) | no |
@@ -124,6 +127,7 @@ Checks (CI runs all of them on every push): `ruff check .` and `python -m pytest
   level (the 5th-best free agent) by the games a player is expected to play: the schedule times
   injury availability, using ESPN's return date (no date: OUT is assumed to last ~2 weeks,
   day-to-day ~3 days). A player out six weeks loses most of their ROS value; one back in days doesn't.
+- **Trades** compare the players you'd hold afterwards (IR doesn't count) with your roster spots, not with how many players you have now.
 - **Matchup projection**: for each remaining day it builds your best *legal* lineup (positional
   slot matching, highest value first), so benched games from a full roster don't count.
   Injury status discounts availability (OUT 0%, DTD 70%, …). Totals add to ESPN's live stats.
@@ -135,7 +139,11 @@ Checks (CI runs all of them on every push): `ruff check .` and `python -m pytest
   rest-of-season value and a quarter week per z of next-2-weeks value (1 z-week ≈ 0.15
   categories; in points leagues 3.5 games × the FPTS spread). Each pickup is labeled a
   *streamer* (helps this week only), a *stash* (long-term value, little now) or both, with the
-  reasons (minutes trend, injury timeline, schedule). A separate list ranks rest-of-season value.
+  reasons (minutes trend, injury timeline, schedule). A separate list ranks rest-of-season value. A move must add more than 0.10 expected categories
+  (1 FPTS in points leagues) to be recommended, and that gain net of the long-term value given up must clear it too, so
+  a small streaming gain never costs a much better player. Players on waivers are marked: adding them is a claim that
+  processes later, not an instant add. The Simulator dates a move the same way the Free agents board does (the add's first
+  game day), so one move scores the same on both.
 - **Add/drop plan**: a dated sequence of moves, built day by day. Each day it picks the best
   free agent who plays that day (into an open roster spot, else for one of your weakest players
   or a streamer added earlier in the plan), applies it, and searches again on the updated roster.
@@ -143,7 +151,7 @@ Checks (CI runs all of them on every push): `ruff check .` and `python -m pytest
   planned around it; a streamer dropped later still counts for the games in between. Today is
   skipped once its games tip. If your league has a weekly add limit, the plan is capped to the
   adds you have left: the limit comes from your league settings and this week's adds are counted
-  from ESPN's activity feed, so there's nothing to enter. It keeps the fewest adds that capture
+  from ESPN's activity feed, so there's nothing to enter. The plan is a numbered checklist, in the order to do the moves. It keeps the fewest adds that capture
   most of the gain and says when the cap cut moves.
 
 ## Claude settings
@@ -154,6 +162,9 @@ The assistant runs on your Claude plan (Pro or Max) through the
 and any `ANTHROPIC_API_KEY` in the environment is ignored so it can't bill API credits. Usage
 counts toward your plan's limits. This is meant for personal use; Anthropic does not allow
 offering claude.ai login in products for other people.
+
+Every question carries today's date (so a chat picked up days later isn't stuck on the day it started), and the
+assistant gets the league notes and a short glossary of the numbers it reads (value, matchup gain, win probability, ...).
 
 Defaults: `claude-opus-5-5`, effort `high`, web search on. For lighter runs that use less of
 your plan, set `CLAUDE_MODEL=claude-sonnet-5-5` or `CLAUDE_EFFORT=medium`.

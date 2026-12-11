@@ -302,7 +302,7 @@ def test_agent_runs_through_claude_code_and_resumes():
     assert TOOL_PREFIX + "simulate_moves" in options.allowed_tools and options.resume is None
 
     assert agent.ask("and who do I add?") == "answer 2"
-    assert calls[1][0] == "and who do I add?" and calls[1][1].resume == "s1"  # follow-up resumes the session
+    assert calls[1][0].endswith("and who do I add?") and calls[1][1].resume == "s1"  # follow-up resumes the session
     assert [m["role"] for m in agent.export_messages()] == ["user", "assistant", "user", "assistant"]
 
     restored = FantasyAgent(Engine(FakeData()), query_fn=fake_query)

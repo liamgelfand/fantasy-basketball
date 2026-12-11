@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from ..notes import MAX_NOTES_CHARS
+
 
 class TeamRef(BaseModel):
     id: int
@@ -73,12 +75,35 @@ class ScheduleGrid(BaseModel):
     rows: list[ScheduleRow]
 
 
+class LineupSwap(BaseModel):
+    start: str = Field(description="Bench player who belongs in today's lineup")
+    replaces: str | None = Field(description="Idle starter whose slot he can fill; null: he takes an empty slot")
+    slot: str | None = Field(description="That starter's lineup slot")
+    why: str | None = Field(description="Why the replaced starter isn't playing (no game, injury status)")
+
+
 class LineupAdvice(BaseModel):
     date: dt.date
     games_started: bool
-    start: list[str]
-    bench: list[str]
+    swaps: list[LineupSwap]
     ir_candidates: list[str]
+
+
+class TodayPlayer(BaseModel):
+    id: int
+    name: str
+    status: str
+    slot: str | None
+    role: Literal["starts", "bench", "out"] = Field(description="starts: fills a slot; bench: has a game but no slot; out: can't play")
+
+
+class Today(BaseModel):
+    date: dt.date
+    games_started: bool
+    players: list[TodayPlayer] = Field(description="My players with a game today, best first")
+    open_slots: list[str] = Field(description="Starting slots nobody on my roster can fill today")
+    opp_starts: int | None
+    opp_open_slots: int | None
 
 
 class Matchup(BaseModel):
@@ -96,6 +121,7 @@ class Matchup(BaseModel):
     days: list[StartsDay]
     schedule: ScheduleGrid
     lineup: LineupAdvice
+    today: Today
 
 
 # ---------------------------------------------------------------- players
@@ -138,6 +164,7 @@ class FreeAgentRow(PlayerRow):
     best_drop: str | None
     add_date: dt.date | None = Field(description="Day the move is simulated on: the player's next game this matchup")
     low_sample: bool
+    on_waivers: bool = Field(description="On waivers: adding is a claim that processes later, not instant")
     outlook: Literal["streamer", "stash", "both"] | None = Field(
         description="streamer: helps this matchup only; stash: long-term value, little now; both")
     notes: list[str] = Field(description="Why: horizon, role/minutes trend, injury timeline, schedule")
@@ -191,6 +218,7 @@ class MoveResultOut(BaseModel):
     category_deltas: dict[str, float]
     projected_delta: dict[str, float]
     notes: list[str]
+    on_date: dt.date | None = Field(description="Day the move is counted from; earlier days keep the dropped player")
 
 
 class PlannedMoveOut(BaseModel):
@@ -199,6 +227,7 @@ class PlannedMoveOut(BaseModel):
     add_id: int
     add: str
     add_positions: list[str]
+    on_waivers: bool
     drop: str | None = Field(description="null: the add goes into an open roster spot")
     fills: list[str] = Field(description="Starting slots that would otherwise sit empty that day")
     matchup_gain: float = Field(description="On top of the earlier moves in the plan")
@@ -251,6 +280,10 @@ class Activity(BaseModel):
 
 class Report(BaseModel):
     markdown: str
+
+
+class LeagueNotes(BaseModel):
+    text: str = Field(max_length=MAX_NOTES_CHARS)
 
 
 # ---------------------------------------------------------------- assistant

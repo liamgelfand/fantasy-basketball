@@ -10,6 +10,7 @@ import { CategoryBoard } from './CategoryBoard'
 import { LineupAlerts } from './LineupAlerts'
 import { ScheduleGrid } from './ScheduleGrid'
 import { StartsChart } from './StartsChart'
+import { TodayPanel } from './TodayPanel'
 import classes from './MatchupPage.module.css'
 
 export function MatchupPage() {
@@ -125,7 +126,7 @@ function MatchupView({ meta, m }: { meta: LeagueMeta; m: Matchup }) {
         />
       </SimpleGrid>
 
-      <LineupAlerts lineup={m.lineup} />
+      <TodayPanel lineup={m.lineup} today={m.today} />
 
       {!points && <CategoryBoard categories={m.categories} punts={meta.punt_categories} />}
 

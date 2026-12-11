@@ -72,13 +72,41 @@ export interface Matchup {
   categories: CategoryOutlook[]
   days: StartsDay[]
   schedule: { days: string[]; rows: ScheduleRow[] }
-  lineup: {
-    date: string
-    games_started: boolean
-    start: string[]
-    bench: string[]
-    ir_candidates: string[]
-  }
+  lineup: LineupAdvice
+  today: Today
+}
+
+export interface LineupSwap {
+  /** Bench player who belongs in today's lineup */
+  start: string
+  /** Idle starter whose slot he can fill; null: he takes an empty slot */
+  replaces: string | null
+  slot: string | null
+  why: string | null
+}
+
+export interface LineupAdvice {
+  date: string
+  games_started: boolean
+  swaps: LineupSwap[]
+  ir_candidates: string[]
+}
+
+export interface TodayPlayer {
+  id: number
+  name: string
+  status: string
+  slot: string | null
+  role: 'starts' | 'bench' | 'out'
+}
+
+export interface Today {
+  date: string
+  games_started: boolean
+  players: TodayPlayer[]
+  open_slots: string[]
+  opp_starts: number | null
+  opp_open_slots: number | null
 }
 
 export interface PlayerRow {
@@ -117,6 +145,7 @@ export interface FreeAgentRow extends PlayerRow {
   best_drop: string | null
   add_date: string | null
   low_sample: boolean
+  on_waivers: boolean
   outlook: 'streamer' | 'stash' | 'both' | null
   notes: string[]
 }
@@ -162,6 +191,8 @@ export interface MoveResult {
   category_deltas: Record<string, number>
   projected_delta: Record<string, number>
   notes: string[]
+  /** Day the move is counted from; earlier days keep the dropped player */
+  on_date: string | null
 }
 
 export interface PlannedMove {
@@ -170,6 +201,7 @@ export interface PlannedMove {
   add_id: number
   add: string
   add_positions: string[]
+  on_waivers: boolean
   drop: string | null
   fills: string[]
   matchup_gain: number
@@ -218,3 +250,7 @@ export type AssistantEvent =
   | { event: 'tool'; data: { name: string; label: string } }
   | { event: 'answer'; data: { text: string } }
   | { event: 'error'; data: { message: string } }
+
+export interface LeagueNotes {
+  text: string
+}
