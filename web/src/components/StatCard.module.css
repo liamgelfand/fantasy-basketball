@@ -1,18 +1,11 @@
-.card {
-  transition:
-    transform 150ms ease,
-    box-shadow 150ms ease;
-
-  @mixin hover {
-    transform: translateY(-2px);
-    box-shadow: var(--mantine-shadow-md);
-  }
+.label {
+  letter-spacing: 0.04em;
 }
 
 .value {
-  font-family: var(--mantine-font-family-headings);
-  font-size: rem(30px);
-  font-weight: 800;
-  line-height: 1.15;
-  margin-top: rem(6px);
+  font-size: rem(22px);
+  font-weight: 600;
+  line-height: 1.2;
+  margin-top: rem(4px);
+  letter-spacing: -0.01em;
 }

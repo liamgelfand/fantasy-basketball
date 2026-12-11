@@ -77,8 +77,8 @@ function RosterView({ roster, isPoints }: { roster: Roster; isPoints: boolean })
           data={chartData}
           dataKey="player"
           orientation="vertical"
-          series={[{ name: metric, color: 'indigo.6' }]}
-          getBarColor={(v) => (v >= 0 ? 'indigo.6' : 'red.5')}
+          series={[{ name: metric, color: 'accent.6' }]}
+          getBarColor={(v) => (v >= 0 ? 'accent.6' : 'red.5')}
           yAxisProps={{ width: 140 }}
           gridAxis="x"
           tickLine="none"

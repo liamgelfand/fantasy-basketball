@@ -5,7 +5,7 @@ import type { LeagueMeta, Matchup } from '../../api/types'
 import { PageHeader } from '../../components/PageHeader'
 import { QueryState } from '../../components/QueryState'
 import { StatCard } from '../../components/StatCard'
-import { longDate, pct, probColor, probEmoji, signed } from '../../lib/format'
+import { longDate, pct, probColor, signed } from '../../lib/format'
 import { CategoryBoard } from './CategoryBoard'
 import { LineupAlerts } from './LineupAlerts'
 import { ScheduleGrid } from './ScheduleGrid'
@@ -39,10 +39,10 @@ function MatchupView({ meta, m }: { meta: LeagueMeta; m: Matchup }) {
   const points = meta.is_points ? m.categories[0] : null
   return (
     <Stack gap="lg">
-      <Paper className={classes.hero} p="xl">
+      <Paper className={classes.hero} p="lg">
         <Group justify="space-between" wrap="wrap" gap="lg">
           <Stack gap={4}>
-            <Text size="sm" fw={600} c="dimmed" tt="uppercase" lts={1}>
+            <Text size="xs" fw={600} c="dimmed" tt="uppercase" lts={0.5}>
               This week {m.start_date && m.end_date && `· ${longDate(m.start_date)} to ${longDate(m.end_date)}`}
             </Text>
             <Title order={1} className={classes.versus}>
@@ -54,13 +54,12 @@ function MatchupView({ meta, m }: { meta: LeagueMeta; m: Matchup }) {
           </Stack>
           <Group gap="md" wrap="nowrap">
             <RingProgress
-              size={132}
-              thickness={12}
-              roundCaps
+              size={96}
+              thickness={8}
               sections={[{ value: m.win_prob * 100, color: probColor(m.win_prob) }]}
               label={
                 <Stack gap={0} align="center">
-                  <Text fw={800} size="xl" ff="heading">
+                  <Text fw={600} size="lg">
                     {pct(m.win_prob)}
                   </Text>
                   <Text size="xs" c="dimmed">
@@ -69,9 +68,6 @@ function MatchupView({ meta, m }: { meta: LeagueMeta; m: Matchup }) {
                 </Stack>
               }
             />
-            <Text fz={44} aria-hidden>
-              {probEmoji(m.win_prob)}
-            </Text>
           </Group>
         </Group>
       </Paper>
@@ -90,7 +86,6 @@ function MatchupView({ meta, m }: { meta: LeagueMeta; m: Matchup }) {
               value={`${Math.round(points.mine_final)}–${Math.round(points.theirs_final)}`}
               hint={`${signed(points.mine_final - points.theirs_final, 0)} ± ${Math.round(m.points_margin_sd ?? 0)}`}
               icon={<IconTarget />}
-              color="indigo"
             />
           </>
         ) : (
@@ -100,7 +95,6 @@ function MatchupView({ meta, m }: { meta: LeagueMeta; m: Matchup }) {
               value={`${m.expected_wins.toFixed(1)} / ${m.categories_total}`}
               hint="Sum of category win odds"
               icon={<IconTarget />}
-              color="indigo"
             />
             <StatCard
               label="Swing categories"
@@ -115,14 +109,12 @@ function MatchupView({ meta, m }: { meta: LeagueMeta; m: Matchup }) {
           value={`${Math.round(m.my_starts_left)}–${Math.round(m.opp_starts_left)}`}
           hint={`${signed(m.my_starts_left - m.opp_starts_left, 0)} vs opponent`}
           icon={<IconCalendarEvent />}
-          color="teal"
         />
         <StatCard
           label="Standing"
           value={`#${meta.my_team.standing}`}
           hint={`of ${meta.teams.length} teams`}
           icon={<IconTrophy />}
-          color="yellow"
         />
       </SimpleGrid>
 

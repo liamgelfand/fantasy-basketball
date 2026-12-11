@@ -10,12 +10,12 @@ export function moveVerdict(res: MoveResult, isPoints: boolean): { title: string
   if (isPoints) {
     const fpts = res.projected_delta.FPTS ?? 0
     const reason = `${signed(fpts, 0)} projected fantasy points this matchup, win odds ${pct(res.win_prob_before)} → ${pct(res.win_prob_after)}`
-    if (fpts >= 10) return { title: '✅ Worth it', reason }
-    if (fpts <= -10) return { title: '🚫 Hurts you', reason }
-    return { title: '🤷 Basically a wash', reason }
+    if (fpts >= 10) return { title: 'Worth it', reason }
+    if (fpts <= -10) return { title: 'Hurts you', reason }
+    return { title: 'Basically a wash', reason }
   }
   const reason = `${signed(res.matchup_gain, 2)} expected categories, win odds ${pct(res.win_prob_before)} → ${pct(res.win_prob_after)}`
-  if (res.matchup_gain >= 0.1 || winDelta > 0.02) return { title: '✅ Worth it', reason }
-  if (res.matchup_gain <= -0.1 || winDelta < -0.02) return { title: '🚫 Hurts you', reason }
-  return { title: '🤷 Basically a wash', reason }
+  if (res.matchup_gain >= 0.1 || winDelta > 0.02) return { title: 'Worth it', reason }
+  if (res.matchup_gain <= -0.1 || winDelta < -0.02) return { title: 'Hurts you', reason }
+  return { title: 'Basically a wash', reason }
 }

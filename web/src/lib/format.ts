@@ -31,21 +31,13 @@ export function longDate(iso: string): string {
   return new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
-/** Win probability → Mantine color: hot when you're ahead, cold when behind. */
+/** Win probability → Mantine color: green when you're ahead, red when behind. */
 export function probColor(p: number): string {
   if (p >= 0.7) return 'teal'
   if (p >= 0.55) return 'lime'
   if (p > 0.45) return 'yellow'
   if (p > 0.3) return 'orange'
   return 'red'
-}
-
-export function probEmoji(p: number): string {
-  if (p >= 0.85) return '🔥'
-  if (p >= 0.6) return '💪'
-  if (p > 0.4) return '⚖️'
-  if (p > 0.15) return '😬'
-  return '🧊'
 }
 
 const ACRONYMS = new Set(['H2H', 'IR', 'FA', 'FAAB', 'ROTO'])

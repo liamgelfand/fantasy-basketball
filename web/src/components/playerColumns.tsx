@@ -33,7 +33,7 @@ export function valueColumn<T extends PlayerRow>(): Column<T> {
     title: 'Sum of per-game z-scores vs every rostered player',
     sortValue: (p) => p.value,
     render: (p) => (
-      <Badge variant="light" color={p.value >= 2 ? 'teal' : p.value >= 0 ? 'blue' : 'red'} w={56}>
+      <Badge variant="light" color={p.value >= 2 ? 'teal' : p.value >= 0 ? 'gray' : 'red'} w={56}>
         {signed(p.value)}
       </Badge>
     ),

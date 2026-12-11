@@ -1,6 +1,6 @@
 import { Avatar, Box, Collapse, Divider, Group, Loader, Stack, Text, UnstyledButton } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconChevronDown, IconChevronRight, IconDatabaseSearch } from '@tabler/icons-react'
+import { IconChevronDown, IconChevronRight, IconDatabaseSearch, IconMessageChatbot } from '@tabler/icons-react'
 import { Markdown } from '../../components/Markdown'
 import classes from './Chat.module.css'
 import type { ChatTurn } from './useChat'
@@ -32,8 +32,8 @@ export function ChatMessage({ turn }: { turn: ChatTurn }) {
 
   return (
     <Group align="flex-start" gap="sm" wrap="nowrap">
-      <Avatar radius="xl" variant="gradient" gradient={{ from: 'court', to: 'grape' }} size={34}>
-        🏀
+      <Avatar radius="sm" variant="light" size={28}>
+        <IconMessageChatbot size={16} />
       </Avatar>
       <Stack gap={6} className={classes.assistant}>
         <ToolTrail tools={turn.tools} pending={turn.status === 'pending'} />

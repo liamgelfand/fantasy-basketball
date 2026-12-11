@@ -50,7 +50,7 @@ export function AppLayout() {
 
   const onRefresh = () =>
     refresh.mutate(undefined, {
-      onSuccess: () => notifications.show({ message: 'Pulling fresh data from ESPN 🏀', color: 'court' }),
+      onSuccess: () => notifications.show({ message: 'Pulling fresh data from ESPN', color: 'accent' }),
       onError: (e) => notifications.show({ title: 'Refresh failed', message: e.message, color: 'red' }),
     })
 
@@ -60,22 +60,19 @@ export function AppLayout() {
 
   return (
     <AppShell
-      header={{ height: 60 }}
-      navbar={{ width: 280, breakpoint: 'sm', collapsed: { mobile: !opened } }}
-      padding={isChat ? 0 : 'lg'}
+      header={{ height: 48 }}
+      navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+      padding={isChat ? 0 : 'md'}
     >
       <AppShell.Header className={classes.header}>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Toggle navigation" />
-            <Text className={classes.ball} aria-hidden>
-              🏀
-            </Text>
-            <Title order={3} className={classes.brand}>
+            <Title order={4} className={classes.brand}>
               Fantasy HQ
             </Title>
             {meta.data && (
-              <Badge variant="light" color="gray" visibleFrom="md">
+              <Badge variant="default" visibleFrom="md">
                 {meta.data.name}
               </Badge>
             )}
@@ -89,7 +86,7 @@ export function AppLayout() {
             <Tooltip label="Refresh from ESPN">
               <ActionIcon
                 variant="default"
-                size="lg"
+                size="md"
                 onClick={onRefresh}
                 loading={refresh.isPending}
                 aria-label="Refresh from ESPN"
@@ -100,7 +97,7 @@ export function AppLayout() {
             <Tooltip label={scheme === 'dark' ? 'Light mode' : 'Dark mode'}>
               <ActionIcon
                 variant="default"
-                size="lg"
+                size="md"
                 onClick={() => setColorScheme(scheme === 'dark' ? 'light' : 'dark')}
                 aria-label="Toggle color scheme"
               >
@@ -116,11 +113,11 @@ export function AppLayout() {
           {meta.data ? (
             <Paper p="sm" className={classes.teamCard}>
               <Group gap="sm" wrap="nowrap">
-                <Avatar color="court" radius="md" variant="filled">
+                <Avatar color="accent" radius="sm" variant="filled" size="md">
                   {meta.data.my_team.abbrev.slice(0, 3)}
                 </Avatar>
                 <div style={{ minWidth: 0 }}>
-                  <Text fw={700} truncate>
+                  <Text fw={600} size="sm" truncate>
                     {meta.data.my_team.name}
                   </Text>
                   <Text size="xs" c="dimmed">
@@ -131,7 +128,7 @@ export function AppLayout() {
               </Group>
             </Paper>
           ) : (
-            <Skeleton h={62} radius="lg" />
+            <Skeleton h={56} radius="md" />
           )}
         </AppShell.Section>
 
@@ -144,7 +141,7 @@ export function AppLayout() {
               end={item.path === '/'}
               label={item.label}
               description={item.description}
-              leftSection={<item.icon size={20} stroke={1.6} />}
+              leftSection={<item.icon size={18} stroke={1.6} />}
               onClick={close}
               className={classes.navLink}
             />
@@ -164,7 +161,7 @@ export function AppLayout() {
             variant="light"
             icon={<IconPlugConnectedX />}
             title="Can't reach your league"
-            mb={isChat ? 0 : 'lg'}
+            mb={isChat ? 0 : 'md'}
             m={isChat ? 'md' : undefined}
           >
             <Text size="sm">{meta.error.message}</Text>

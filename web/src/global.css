@@ -12,3 +12,15 @@ body {
 *::-webkit-scrollbar {
   display: none;
 }
+
+/* Numbers line up in columns everywhere; Inter's tabular figures do the work. */
+body {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'cv11' 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 1px;
+}

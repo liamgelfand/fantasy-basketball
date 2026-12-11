@@ -8,7 +8,7 @@ export function LineupAlerts({ lineup }: { lineup: Matchup['lineup'] }) {
     <Stack gap="xs">
       {lineup.swaps.length > 0 && (
         <Alert
-          color="court"
+          color="accent"
           variant="light"
           icon={<IconSwitchHorizontal />}
           title={lineup.games_started ? "Today's lineup (games already started)" : "Fix today's lineup"}

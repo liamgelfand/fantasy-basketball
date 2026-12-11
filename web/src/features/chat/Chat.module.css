@@ -28,35 +28,16 @@
   min-height: rem(420px);
 }
 
-.wave {
-  animation: bounce 1.6s ease-in-out infinite;
-}
-
-@keyframes bounce {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-12px) rotate(25deg);
-  }
-}
-
 .suggestion {
   padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
   border: 1px solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-lg);
-  background: var(--mantine-color-body);
+  border-radius: var(--mantine-radius-md);
+  background: var(--fbb-surface);
   text-align: left;
-  transition:
-    border-color 120ms ease,
-    transform 120ms ease,
-    box-shadow 120ms ease;
+  transition: border-color 120ms ease;
 
   &:hover:not(:disabled) {
-    border-color: var(--mantine-color-court-5);
-    transform: translateY(-1px);
-    box-shadow: var(--mantine-shadow-sm);
+    border-color: var(--mantine-primary-color-filled);
   }
 
   &:disabled {
@@ -67,9 +48,9 @@
 
 .userBubble {
   max-width: min(80%, rem(620px));
-  padding: rem(10px) rem(14px);
-  border-radius: rem(18px) rem(18px) rem(4px) rem(18px);
-  background: linear-gradient(135deg, var(--mantine-color-court-6), var(--mantine-color-grape-6));
+  padding: rem(8px) rem(12px);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-primary-color-filled);
   color: var(--mantine-color-white);
 }
 
@@ -91,18 +72,18 @@
   flex-shrink: 0;
   padding: var(--mantine-spacing-sm) var(--mantine-spacing-lg) var(--mantine-spacing-md);
   border-top: 1px solid var(--mantine-color-default-border);
-  background: var(--mantine-color-body);
+  background: var(--fbb-surface);
 }
 
 .composer {
   max-width: rem(820px);
   margin: 0 auto;
-  border-radius: rem(24px);
+  border-radius: var(--mantine-radius-md);
   padding-left: var(--mantine-spacing-md) !important;
   transition: border-color 120ms ease;
 
   &:focus-within {
-    border-color: var(--mantine-color-court-5);
+    border-color: var(--mantine-primary-color-filled);
   }
 }
 

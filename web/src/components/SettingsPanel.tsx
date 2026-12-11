@@ -18,6 +18,7 @@ export function SettingsPanel({ meta }: { meta: LeagueMeta }) {
   return (
     <Stack gap="sm">
       <Select
+        size="xs"
         label="Stat window"
         description="Which stats drive values and projections"
         data={meta.stat_windows.map((w) => ({ value: w, label: WINDOW_LABELS[w] ?? w }))}
@@ -27,6 +28,7 @@ export function SettingsPanel({ meta }: { meta: LeagueMeta }) {
       />
       {!meta.is_points && (
         <MultiSelect
+          size="xs"
           label="Punt categories"
           description="Ignored when valuing players"
           placeholder={meta.punt_categories.length ? undefined : 'None'}

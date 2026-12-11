@@ -58,13 +58,10 @@ function NotFound() {
   return (
     <Center mih={400}>
       <Stack align="center">
-        <Text fz={64} aria-hidden>
-          🧱
-        </Text>
-        <Title order={2}>Airball</Title>
+        <Title order={2}>Page not found</Title>
         <Text c="dimmed">That page doesn't exist.</Text>
         <Button component={Link} to="/">
-          Back to the matchup
+          Back to matchup
         </Button>
       </Stack>
     </Center>

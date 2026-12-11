@@ -1,6 +1,6 @@
 import { Badge, Group, Paper, Progress, SimpleGrid, Stack, Text, Title, Tooltip } from '@mantine/core'
 import type { CategoryOutlook } from '../../api/types'
-import { formatStat, pct, probColor, probEmoji } from '../../lib/format'
+import { formatStat, pct, probColor } from '../../lib/format'
 
 export function CategoryBoard({ categories, punts }: { categories: CategoryOutlook[]; punts: string[] }) {
   return (
@@ -26,7 +26,7 @@ function CategoryRow({ c, punted }: { c: CategoryOutlook; punted: boolean }) {
     <Stack gap={6} opacity={punted ? 0.5 : 1}>
       <Group justify="space-between" wrap="nowrap">
         <Group gap={6} wrap="nowrap">
-          <Text fw={700} w={48}>
+          <Text fw={600} size="sm" w={48}>
             {c.stat}
           </Text>
           {punted && (
@@ -39,19 +39,16 @@ function CategoryRow({ c, punted }: { c: CategoryOutlook; punted: boolean }) {
           </Text>
         </Group>
         <Group gap={6} wrap="nowrap">
-          <Text size="sm" fw={600}>
+          <Text size="sm" fw={500}>
             {formatStat(c.stat, c.mine_final)} <Text span c="dimmed">vs</Text> {formatStat(c.stat, c.theirs_final)}
           </Text>
           <Badge color={color} variant="light" w={64}>
             {pct(c.win_prob)}
           </Badge>
-          <Text w={22} ta="center" aria-hidden>
-            {probEmoji(c.win_prob)}
-          </Text>
         </Group>
       </Group>
       <Tooltip label={`${pct(c.win_prob)} chance to win ${c.stat}`} position="top-start">
-        <Progress value={c.win_prob * 100} color={color} size="md" radius="xl" animated={c.win_prob > 0.4 && c.win_prob < 0.6} />
+        <Progress value={c.win_prob * 100} color={color} size="sm" radius="sm" />
       </Tooltip>
     </Stack>
   )

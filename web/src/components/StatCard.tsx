@@ -7,26 +7,25 @@ interface Props {
   value: ReactNode
   hint?: ReactNode
   icon?: ReactNode
-  color?: string
 }
 
-export function StatCard({ label, value, hint, icon, color = 'court' }: Props) {
+export function StatCard({ label, value, hint, icon }: Props) {
   return (
-    <Paper className={classes.card}>
+    <Paper>
       <Group justify="space-between" align="flex-start" wrap="nowrap">
         <div>
-          <Text size="xs" tt="uppercase" fw={700} c="dimmed" lts={0.5}>
+          <Text size="xs" tt="uppercase" fw={600} c="dimmed" className={classes.label}>
             {label}
           </Text>
           <Text className={classes.value}>{value}</Text>
           {hint && (
-            <Text size="sm" c="dimmed" mt={4}>
+            <Text size="xs" c="dimmed" mt={2}>
               {hint}
             </Text>
           )}
         </div>
         {icon && (
-          <ThemeIcon size={44} radius="md" variant="light" color={color}>
+          <ThemeIcon size={32} radius="sm" variant="light">
             {icon}
           </ThemeIcon>
         )}

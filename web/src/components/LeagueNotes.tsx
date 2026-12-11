@@ -36,11 +36,12 @@ export function NotesEditor({
   return (
     <div>
       <Textarea
+        size="xs"
         label="League notes"
         description="Rules, habits and preferences. Claude reads them with every question."
         placeholder="e.g. Never drop my rookies. Max 3 adds a week even if the league allows more."
         autosize
-        minRows={3}
+        minRows={4}
         maxRows={10}
         maxLength={MAX_NOTES_CHARS}
         value={text}

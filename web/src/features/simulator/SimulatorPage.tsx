@@ -89,7 +89,6 @@ function SimulationResult({ res, isPoints }: { res: MoveResult; isPoints: boolea
             label="Projected FPTS"
             value={signed(res.projected_delta.FPTS ?? 0)}
             icon={<IconTarget />}
-            color="indigo"
           />
         ) : (
           <StatCard
@@ -97,7 +96,6 @@ function SimulationResult({ res, isPoints }: { res: MoveResult; isPoints: boolea
             value={res.expected_wins_after.toFixed(2)}
             hint={<Delta value={res.matchup_gain}>{signed(res.matchup_gain, 2)}</Delta>}
             icon={<IconTarget />}
-            color="indigo"
           />
         )}
         <StatCard
@@ -105,9 +103,8 @@ function SimulationResult({ res, isPoints }: { res: MoveResult; isPoints: boolea
           value={pct(res.win_prob_after)}
           hint={<Delta value={winDelta}>{signedPct(winDelta)}</Delta>}
           icon={<IconTrophy />}
-          color="yellow"
         />
-        <StatCard label="Starts this matchup" value={signed(res.games_delta, 0)} icon={<IconCalendarEvent />} color="teal" />
+        <StatCard label="Starts this matchup" value={signed(res.games_delta, 0)} icon={<IconCalendarEvent />} />
         <StatCard label="Season value" value={signed(res.season_value_delta)} icon={<IconTrendingUp />} />
       </SimpleGrid>
       {res.notes.map((n) => (
