@@ -76,8 +76,6 @@ export function ReportPage() {
         right={
           <Button
             leftSection={<IconSparkles size={18} />}
-            variant="gradient"
-            gradient={{ from: 'court', to: 'grape' }}
             onClick={runPlan}
             loading={plan.status === 'running'}
             disabled={!meta.data?.chat_enabled}
@@ -112,9 +110,9 @@ export function ReportPage() {
         </Alert>
       )}
       {plan.status === 'done' && (
-        <Paper style={{ borderColor: 'var(--mantine-color-grape-4)' }}>
+        <Paper>
           <Group gap="xs" mb="sm">
-            <IconSparkles size={18} color="var(--mantine-color-grape-6)" />
+            <IconSparkles size={18} color="var(--mantine-primary-color-filled)" />
             <Title order={4}>Game plan</Title>
           </Group>
           <Markdown>{plan.text}</Markdown>

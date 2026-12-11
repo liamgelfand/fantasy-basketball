@@ -89,10 +89,10 @@ function TradeView({ result, isPoints, reverse }: { result: TradeResult; isPoint
   const rows = Object.entries(result.per_game_change).map(([stat, value]) => ({ stat, value }))
   const verdict =
     result.ros_value_change > 0.5
-      ? '🤝 You win this trade'
+      ? 'You win this trade'
       : result.ros_value_change < -0.5
-        ? '🙅 You lose this trade'
-        : '⚖️ Pretty even'
+        ? 'You lose this trade'
+        : 'Pretty even'
 
   return (
     <Stack gap="lg">
@@ -103,13 +103,11 @@ function TradeView({ result, isPoints, reverse }: { result: TradeResult; isPoint
           label="Rest-of-season games"
           value={signed(result.ros_games_change, 0)}
           icon={<IconCalendarStats />}
-          color="teal"
         />
         <StatCard
           label={isPoints ? 'This matchup (FPTS)' : 'This matchup (cats)'}
           value={result.matchup_change === null ? '—' : signed(result.matchup_change, isPoints ? 1 : 2)}
           icon={<IconTarget />}
-          color="indigo"
         />
       </SimpleGrid>
       {result.roster_overflow > 0 && (

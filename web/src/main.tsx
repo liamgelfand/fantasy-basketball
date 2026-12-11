@@ -14,7 +14,7 @@ import { App } from './App'
 import { ChatProvider } from './features/chat/ChatProvider'
 import { PlayerDrawerProvider } from './features/player/PlayerDrawerProvider'
 import { SettingsProvider } from './state/settings'
-import { theme } from './theme'
+import { cssVariablesResolver, theme } from './theme'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -29,7 +29,7 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MantineProvider theme={theme} defaultColorScheme="auto">
+    <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} defaultColorScheme="auto">
       <Notifications position="top-right" />
       <QueryClientProvider client={queryClient}>
         <SettingsProvider>

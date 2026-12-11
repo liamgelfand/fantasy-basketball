@@ -3,15 +3,43 @@
   white-space: nowrap;
 }
 
+.table {
+  font-size: var(--mantine-font-size-sm);
+
+  & thead th {
+    background: var(--fbb-surface-muted);
+    color: var(--mantine-color-dimmed);
+    border-bottom: 1px solid var(--fbb-border);
+    padding-block: 6px;
+  }
+
+  & tbody td {
+    border-top: 1px solid var(--fbb-border-subtle);
+    padding-block: 4px;
+  }
+
+  & tbody tr:first-child td {
+    border-top: none;
+  }
+
+  & tbody tr:hover td {
+    background: var(--fbb-row-hover);
+  }
+}
+
 .sticky {
   position: sticky;
   left: 0;
   z-index: 1;
-  background: var(--mantine-color-body);
+  background: var(--fbb-surface);
   white-space: nowrap;
 }
 
-.highlight td {
-  background: var(--mantine-primary-color-light);
+.table thead .sticky {
+  background: var(--fbb-surface-muted);
+}
+
+.table .highlight td {
+  background: var(--fbb-accent-soft);
   font-weight: 600;
 }

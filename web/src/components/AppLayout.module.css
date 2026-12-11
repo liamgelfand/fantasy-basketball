@@ -1,39 +1,24 @@
 .header {
-  backdrop-filter: blur(8px);
-  background: color-mix(in srgb, var(--mantine-color-body) 85%, transparent);
+  background: var(--fbb-surface);
+  border-bottom: 1px solid var(--fbb-border);
 }
 
 .brand {
-  background: linear-gradient(90deg, var(--mantine-color-court-6), var(--mantine-color-grape-6));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
-.ball {
-  font-size: rem(26px);
-  line-height: 1;
-  display: inline-block;
-  transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  &:hover {
-    transform: rotate(180deg) scale(1.15);
-  }
-}
-
 .teamCard {
-  background: linear-gradient(135deg, var(--mantine-color-court-light), var(--mantine-color-grape-light));
-  border: none;
+  background: var(--fbb-surface-muted);
 }
 
 .navLink {
-  border-radius: var(--mantine-radius-md);
-  margin-bottom: 2px;
+  border-radius: var(--mantine-radius-sm);
+  margin-bottom: 1px;
+  padding-block: 6px;
 }
 
-/* html/body don't scroll (global.css), so the main area is its own scroll container. Content
-   still slides under the translucent fixed header, as it did when the document scrolled. */
+/* html/body don't scroll (global.css), so the main area is its own scroll container. */
 .main {
   height: 100dvh;
   overflow-y: auto;

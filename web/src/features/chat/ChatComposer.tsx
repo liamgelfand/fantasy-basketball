@@ -33,7 +33,7 @@ export function ChatComposer({ onSend, onStop, busy, disabled }: Props) {
 
   return (
     <div className={classes.composerBar}>
-      <Paper className={classes.composer} p={6} shadow="sm">
+      <Paper className={classes.composer} p={6}>
         <Group gap={6} align="flex-end" wrap="nowrap">
           <Textarea
             aria-label="Message Claude"
@@ -52,16 +52,15 @@ export function ChatComposer({ onSend, onStop, busy, disabled }: Props) {
           />
           {busy ? (
             <Tooltip label="Stop Claude">
-              <ActionIcon size={38} radius="xl" variant="filled" color="gray" onClick={onStop} aria-label="Stop">
+              <ActionIcon size={34} radius="sm" variant="filled" color="gray" onClick={onStop} aria-label="Stop">
                 <IconPlayerStopFilled size={16} />
               </ActionIcon>
             </Tooltip>
           ) : (
             <ActionIcon
-              size={38}
-              radius="xl"
-              variant="gradient"
-              gradient={{ from: 'court', to: 'grape' }}
+              size={34}
+              radius="sm"
+              variant="filled"
               onClick={submit}
               disabled={!canSend}
               aria-label="Send"

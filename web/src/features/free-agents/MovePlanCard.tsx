@@ -6,6 +6,7 @@ import type { MovePlan, PlannedMove } from '../../api/types'
 import { QueryState } from '../../components/QueryState'
 import { longDate, pct, signed } from '../../lib/format'
 import { PlayerLink } from '../player/PlayerLink'
+import classes from './MovePlanCard.module.css'
 import { loadDone, saveDone, stepKey, toggled, type Done } from './checklist'
 
 export function MovePlanCard({ isPoints }: { isPoints: boolean }) {
@@ -32,12 +33,12 @@ export function PlanView({ plan, isPoints }: { plan: MovePlan; isPoints: boolean
   }
   return (
     <Paper>
-      <Group justify="space-between" mb="xs" wrap="wrap">
+      <Group justify="space-between" mb="xs" wrap="wrap" gap="xs">
         <Title order={4}>Add/drop plan by day</Title>
         <Group gap="xs">
           {plan.weekly_add_limit !== null &&
             (plan.adds_used_this_week !== null ? (
-              <Badge variant="light" color={plan.capped ? 'orange' : 'gray'}>
+              <Badge variant="light" color={plan.capped ? 'yellow' : 'gray'}>
                 {plan.adds_used_this_week} of {plan.weekly_add_limit} adds used this week
               </Badge>
             ) : (
@@ -57,12 +58,12 @@ export function PlanView({ plan, isPoints }: { plan: MovePlan; isPoints: boolean
           No add/drop improves this matchup enough to recommend.
         </Text>
       ) : (
-        <Box component="ol" m={0} mt="sm" p={0} style={{ listStyle: 'none' }}>
+        <Box component="ol" className={classes.steps}>
           {plan.moves.map((m, i) => {
             const key = stepKey(m)
             const isDone = key in done
             return (
-              <Box component="li" key={`${key}-${i}`} mb="sm" opacity={isDone ? 0.55 : 1}>
+              <Box component="li" key={`${key}-${i}`} className={classes.step} opacity={isDone ? 0.55 : 1}>
                 <Group gap="sm" wrap="nowrap" align="flex-start">
                   <Checkbox
                     mt={2}
@@ -72,7 +73,7 @@ export function PlanView({ plan, isPoints }: { plan: MovePlan; isPoints: boolean
                   />
                   <Stack gap={0}>
                     <Group gap={6} wrap="wrap">
-                      <Text fw={700} size="sm">
+                      <Text fw={600} size="sm" className={classes.num}>
                         {i + 1}. {dayLabel(m)}:
                       </Text>
                       <Text size="sm" td={isDone ? 'line-through' : undefined}>
@@ -86,12 +87,12 @@ export function PlanView({ plan, isPoints }: { plan: MovePlan; isPoints: boolean
                         )}
                       </Text>
                       {m.on_waivers && (
-                        <Badge size="sm" variant="light" color="orange" title="A claim that processes later, not an instant add">
+                        <Badge size="sm" variant="light" color="yellow" title="A claim that processes later, not an instant add">
                           Waivers
                         </Badge>
                       )}
                       {m.fills.length > 0 && (
-                        <Badge size="sm" variant="light" color="court">
+                        <Badge size="sm" variant="light">
                           fills empty {m.fills.join('/')}
                         </Badge>
                       )}

@@ -44,7 +44,7 @@ export function DataTable<T>({ rows, columns, rowKey, initialSort, highlight, mi
     setSort((s) => (s?.key === key ? { key, desc: !s.desc } : { key, desc: true }))
 
   const table = (
-    <Table striped highlightOnHover verticalSpacing="xs" miw={minWidth} stickyHeader={!!maxHeight}>
+    <Table className={classes.table} miw={minWidth} stickyHeader={!!maxHeight}>
       <Table.Thead>
         <Table.Tr>
           {columns.map((c) => {

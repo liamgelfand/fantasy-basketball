@@ -8,12 +8,12 @@ import { ChatMessage } from './ChatMessage'
 import { useChat } from './useChat'
 
 const SUGGESTIONS = [
-  { emoji: '🛒', text: 'Who should I pick up this week and who do I drop?' },
-  { emoji: '🩹', text: 'Any injury news I should act on?' },
-  { emoji: '🤝', text: 'Find me a trade that fixes my weakest spot.' },
+  { text: 'Who should I pick up this week and who do I drop?' },
+  { text: 'Any injury news I should act on?' },
+  { text: 'Find me a trade that fixes my weakest spot.' },
 ]
-const CATEGORY_SUGGESTION = { emoji: '📈', text: 'Which categories should I chase or concede this week?' }
-const POINTS_SUGGESTION = { emoji: '📅', text: 'Where can I squeeze in extra starts this week?' }
+const CATEGORY_SUGGESTION = { text: 'Which categories should I chase or concede this week?' }
+const POINTS_SUGGESTION = { text: 'Where can I squeeze in extra starts this week?' }
 
 export function ChatPage() {
   const meta = useMeta()
@@ -33,7 +33,7 @@ export function ChatPage() {
     <div className={classes.page}>
       <Group justify="space-between" px="lg" py="sm" className={classes.toolbar}>
         <Group gap="xs">
-          <ThemeIcon variant="gradient" gradient={{ from: 'court', to: 'grape' }} radius="md">
+          <ThemeIcon variant="light" radius="sm">
             <IconMessageChatbot size={18} />
           </ThemeIcon>
           <div>
@@ -59,14 +59,11 @@ export function ChatPage() {
           )}
           {turns.length === 0 ? (
             <Center className={classes.empty}>
-              <Stack align="center" gap="lg" maw={640}>
-                <Text fz={56} className={classes.wave} aria-hidden>
-                  🏀
-                </Text>
+              <Stack align="center" gap="md" maw={640}>
                 <Title order={2} ta="center">
-                  What's the play, coach?
+                  Ask about your team
                 </Title>
-                <Text c="dimmed" ta="center">
+                <Text c="dimmed" size="sm" ta="center">
                   Ask anything about your team. Claude pulls rosters, projections, free agents and news before answering.
                 </Text>
                 <SimpleGrid cols={{ base: 1, sm: 2 }} w="100%">
@@ -77,9 +74,6 @@ export function ChatPage() {
                       onClick={() => send(s.text)}
                       disabled={disabled}
                     >
-                      <Text span mr={8} aria-hidden>
-                        {s.emoji}
-                      </Text>
                       <Text span size="sm">
                         {s.text}
                       </Text>

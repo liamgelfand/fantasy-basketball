@@ -14,10 +14,9 @@ import { pct, shortDate, signed } from '../../lib/format'
 import { MovePlanCard } from './MovePlanCard'
 
 const POSITIONS = ['All', 'PG', 'SG', 'SF', 'PF', 'C', 'G', 'F'] as const
-const MEDALS = ['🥇', '🥈', '🥉']
 const OUTLOOKS: Record<NonNullable<FreeAgentRow['outlook']>, { label: string; color: string; hint: string }> = {
-  streamer: { label: 'Streamer', color: 'orange', hint: 'Helps this matchup only' },
-  stash: { label: 'Stash', color: 'grape', hint: 'Long-term value, low impact this matchup' },
+  streamer: { label: 'Streamer', color: 'yellow', hint: 'Helps this matchup only' },
+  stash: { label: 'Stash', color: 'gray', hint: 'Long-term value, low impact this matchup' },
   both: { label: 'Now + later', color: 'teal', hint: 'Helps this matchup and long term' },
 }
 
@@ -39,7 +38,7 @@ export function FreeAgentsPage() {
   const isPoints = !!meta.data?.is_points
 
   return (
-    <Stack gap="lg">
+    <Stack gap="md">
       <PageHeader
         title="Free agents"
         subtitle="Each pickup is simulated on its next game day against your weakest roster spots"
@@ -74,7 +73,7 @@ function BoardView({ board, isPoints }: { board: FreeAgentBoard; isPoints: boole
         align: 'right',
         sortValue: (r) => r.matchup_gain,
         render: (r) => (
-          <Text size="sm" fw={700} c={r.matchup_gain > 0 ? 'teal' : 'dimmed'}>
+          <Text size="sm" fw={600} c={r.matchup_gain > 0 ? 'teal' : 'dimmed'}>
             {signed(r.matchup_gain, isPoints ? 1 : 2)}
           </Text>
         ),
@@ -100,7 +99,7 @@ function BoardView({ board, isPoints }: { board: FreeAgentBoard; isPoints: boole
           <Group gap={4} wrap="nowrap">
             {r.add_date ? shortDate(r.add_date) : '-'}
             {r.on_waivers && (
-              <Badge size="xs" variant="light" color="orange" title="A claim that processes later, not an instant add">
+              <Badge size="xs" variant="light" color="yellow" title="A claim that processes later, not an instant add">
                 Waivers
               </Badge>
             )}
@@ -147,26 +146,26 @@ function BoardView({ board, isPoints }: { board: FreeAgentBoard; isPoints: boole
   const scatter = [
     {
       name: 'Free agents',
-      color: 'court.6',
+      color: 'accent.6',
       data: board.rows.map((r, i) => ({ value: r.value, gain: r.matchup_gain, row: i })),
     },
   ]
 
   return (
-    <Stack gap="lg">
+    <Stack gap="md">
       <SimpleGrid cols={{ base: 1, sm: 3 }}>
         {top.map((r, i) => (
-          <Card key={r.id} padding="lg">
+          <Card key={r.id} padding="md">
             <Group justify="space-between" mb="xs" wrap="nowrap">
-              <Text fz={28} aria-hidden>
-                {MEDALS[i]}
+              <Text size="xs" fw={600} c="dimmed">
+                #{i + 1}
               </Text>
-              <Badge size="lg" variant="gradient" gradient={{ from: 'court', to: 'grape' }}>
+              <Badge size="md" variant="light">
                 {gainText(r.matchup_gain, isPoints)}
               </Badge>
             </Group>
             <Group gap={6}>
-              <Title order={4}>
+              <Title order={3}>
                 <PlayerLink id={r.id}>{r.name}</PlayerLink>
               </Title>
               <StatusBadge status={r.status} />

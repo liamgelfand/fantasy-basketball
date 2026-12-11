@@ -6,16 +6,14 @@ import { DataTable, type Column } from '../../components/DataTable'
 import { PageHeader } from '../../components/PageHeader'
 import { QueryState } from '../../components/QueryState'
 
-const TROPHIES: Record<number, string> = { 1: '🏆', 2: '🥈', 3: '🥉' }
-
 const standingColumns: Column<Standing>[] = [
   {
     key: 'standing',
     label: '#',
     sortValue: (t) => t.standing,
     render: (t) => (
-      <Text size="sm" fw={700}>
-        {TROPHIES[t.standing] ?? t.standing}
+      <Text size="sm" fw={600}>
+        {t.standing}
       </Text>
     ),
   },
@@ -50,11 +48,11 @@ export function LeaguePage() {
   const standings = useStandings()
   const activity = useActivity()
   return (
-    <Stack gap="lg">
+    <Stack gap="md">
       <PageHeader title="League" />
-      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
         <Paper p={0}>
-          <Title order={4} p="lg" pb="xs">
+          <Title order={4} p="md" pb="xs">
             Standings
           </Title>
           <QueryState query={standings}>
@@ -84,7 +82,7 @@ export function LeaguePage() {
 function actionStyle(action: string) {
   const a = action.toUpperCase()
   if (a.includes('DROP')) return { color: 'red', icon: <IconMinus size={12} /> }
-  if (a.includes('TRADE')) return { color: 'grape', icon: <IconArrowsExchange size={12} /> }
+  if (a.includes('TRADE')) return { color: 'accent', icon: <IconArrowsExchange size={12} /> }
   return { color: 'teal', icon: <IconPlus size={12} /> }
 }
 

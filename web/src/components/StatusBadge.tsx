@@ -4,7 +4,7 @@ import { titleCase } from '../lib/format'
 const COLORS: Record<string, string> = {
   OUT: 'red',
   INJURY_RESERVE: 'red',
-  SUSPENSION: 'grape',
+  SUSPENSION: 'gray',
   DOUBTFUL: 'orange',
   QUESTIONABLE: 'yellow',
   DAY_TO_DAY: 'yellow',

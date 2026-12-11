@@ -163,7 +163,7 @@ function PlayerCardView({ p }: { p: PlayerDetail }) {
           </Text>
           <Group gap={6}>
             {p.upcoming_games.map((d) => (
-              <Badge key={d} variant="light" color="indigo">
+              <Badge key={d} variant="light" color="gray">
                 {shortDate(d)}
               </Badge>
             ))}
