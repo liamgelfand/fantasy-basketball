@@ -1,6 +1,7 @@
 import { MultiSelect, Select, Stack } from '@mantine/core'
 import type { LeagueMeta } from '../api/types'
 import { useSettings } from '../state/useSettings'
+import { LeagueNotes } from './LeagueNotes'
 
 const WINDOW_LABELS: Record<string, string> = {
   model: 'Model (season, role changes, light prior)',
@@ -35,6 +36,7 @@ export function SettingsPanel({ meta }: { meta: LeagueMeta }) {
           clearable
         />
       )}
+      <LeagueNotes />
     </Stack>
   )
 }

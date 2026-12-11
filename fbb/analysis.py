@@ -378,6 +378,7 @@ class MoveResult:
     season_value_delta: float
     projected_delta: dict[str, float]  # change in my projected final total per category
     notes: list[str] = field(default_factory=list)
+    on_date: dt.date | None = None  # day the move is counted from (None: the whole remaining matchup)
 
     @property
     def gain(self) -> float:
@@ -586,7 +587,9 @@ def _greedy_plan(view, base, roster, free_agents, mine_now, valuer, rank, roster
                     after = _reproject(view, base, roster, mine_now, rank, rosters_by_day(roster, trial, base.remaining))
                     gain = matchup_gain(view, current, after)
                     score = gain + hold.get(fa.id, 0.0) - (hold.get(drop.id, 0.0) if drop else 0.0)
-                    if gain > min_gain and (best is None or score > best[0]):
+                    # Both must clear the bar: this week's gain, and that gain net of the long-term value
+                    # given up, so a small streaming gain never costs a much better player.
+                    if gain > min_gain and score > min_gain and (best is None or score > best[0]):
                         best = (score, gain, fa, drop, after, trial)
             if best is None:
                 break
@@ -596,20 +599,13 @@ def _greedy_plan(view, base, roster, free_agents, mine_now, valuer, rank, roster
             now = next(d for d in after.mine.days if d.sp == sp)
             fills = list((Counter(was.open_slot_names) - Counter(now.open_slot_names)).elements())
             notes = []
-            if drop is None:
-                notes.append("Uses an open roster spot: no drop needed.")
             if fills:
                 notes.append(f"Fills the empty {'/'.join(fills)} slot on {_day_label(day)}.")
             if drop is not None:
-                left = len(drop.game_days & later)
                 if drop.id in streamers:
                     notes.append(f"{drop.name} was streamed in earlier in this plan; those games still count.")
-                if not left:
+                elif not drop.game_days & later:
                     notes.append(f"{drop.name} has no games left this matchup.")
-                else:
-                    when = "plays that day" if sp in drop.game_days else "has no game that day"
-                    notes.append(f"{drop.name} {when}. Losing {left} remaining game{'s' if left != 1 else ''} "
-                                 "is already counted in the gain.")
             planned.append(PlannedMove(sp, day, fa, drop, gain,
                                        _move_result(current, after, [fa], [drop] if drop else [], valuer, notes),
                                        fills))

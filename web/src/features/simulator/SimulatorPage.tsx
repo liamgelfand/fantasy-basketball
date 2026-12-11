@@ -7,7 +7,7 @@ import { Delta } from '../../components/Delta'
 import { DeltaBars } from '../../components/DeltaBars'
 import { PageHeader } from '../../components/PageHeader'
 import { StatCard } from '../../components/StatCard'
-import { pct, signed, signedPct } from '../../lib/format'
+import { longDate, pct, signed, signedPct } from '../../lib/format'
 import { moveVerdict } from './verdict'
 
 export function SimulatorPage() {
@@ -77,6 +77,11 @@ function SimulationResult({ res, isPoints }: { res: MoveResult; isPoints: boolea
         <Text c="dimmed" size="sm">
           {verdict.reason}
         </Text>
+        {res.on_date && (
+          <Text c="dimmed" size="xs">
+            Counted from {longDate(res.on_date)}, the same day the Free agents board uses for this move.
+          </Text>
+        )}
       </div>
       <SimpleGrid cols={{ base: 1, xs: 2, md: 4 }}>
         {isPoints ? (

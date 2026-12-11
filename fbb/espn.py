@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import datetime as dt
 import difflib
+import json
+import logging
 from dataclasses import dataclass, field
 from functools import cached_property
 
@@ -15,6 +17,8 @@ from espn_api.basketball.constant import POSITION_MAP, PRO_TEAM_MAP, STATS_MAP
 
 from .config import Config
 from .projection import project
+
+log = logging.getLogger(__name__)
 
 PRO_TEAM_ID = {abbr: tid for tid, abbr in PRO_TEAM_MAP.items() if isinstance(tid, int)}
 NON_STARTING_SLOTS = {"BE", "IR"}
@@ -44,6 +48,22 @@ BLEND_GAMES = 10
 ADD_ACTIONS = {"FA ADDED", "WAIVER ADDED"}
 ACTIVITY_PAGE = 50
 ACTIVITY_MAX_PAGES = 20
+WAIVER_STATUSES = {"WAIVERS", "WAIVER"}
+
+
+def waiver_ids(entries) -> set[int]:
+    """Player ids ESPN lists as on waivers, from raw kona_player_info entries.
+
+    The request that produced them already filters on WAIVERS, so an entry without a status counts;
+    one that says it's a plain free agent doesn't.
+    """
+    out = set()
+    for e in entries or []:
+        status = e.get("status")
+        pid = e.get("id") or (e.get("player") or {}).get("id")
+        if pid is not None and (status is None or str(status).upper() in WAIVER_STATUSES):
+            out.add(int(pid))
+    return out
 
 
 def _activity_key(act) -> tuple:
@@ -435,11 +455,29 @@ class LeagueData:
     def free_agents(self, size: int | None = None, position: str | None = None) -> list[PlayerInfo]:
         if position is None and size is None and self._fa_cache is not None:
             return self._fa_cache
-        raw = self.league.free_agents(size=size or self.cfg.free_agent_pool, position=position)
-        players = [self.to_player(p) for p in raw]
+        size = size or self.cfg.free_agent_pool
+        raw = self.league.free_agents(size=size, position=position)
+        waivers = self._waiver_ids(size, position)
+        players = [self.to_player(p, on_waivers=p.playerId in waivers) for p in raw]
         if position is None and size is None:
             self._fa_cache = players
         return players
+
+    def _waiver_ids(self, size: int, position: str | None) -> set[int]:
+        """Ids of the players on waivers among the top `size` free agents. A player on waivers is a claim
+        that processes later, not an instant add. espn_api's Player drops that status, so this asks
+        ESPN for the waiver list directly; if that fails, nobody is flagged."""
+        slots = [POSITION_MAP[position]] if position and position in POSITION_MAP else []
+        filters = {"players": {"filterStatus": {"value": ["WAIVERS"]}, "filterSlotIds": {"value": slots}, "limit": size,
+                               "sortPercOwned": {"sortPriority": 1, "sortAsc": False}}}
+        try:
+            data = self.league.espn_request.league_get(
+                params={"view": "kona_player_info", "scoringPeriodId": self.league.current_week},
+                headers={"x-fantasy-filter": json.dumps(filters)})
+            return waiver_ids(data.get("players"))
+        except Exception as e:
+            log.warning("Couldn't read the waiver list from ESPN: %s", e)
+            return set()
 
     def find_team(self, query: str) -> TeamInfo | None:
         q = query.strip().lower()

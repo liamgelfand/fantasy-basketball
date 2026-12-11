@@ -29,9 +29,10 @@ from claude_agent_sdk import (
     tool,
 )
 
+from . import notes
 from .config import ROOT
 from .engine import Engine
-from .report import build_report
+from .report import SECTIONS, build_report
 
 # With an API key in the environment, Claude Code bills the API instead of the plan login. The key
 # is only ever read by this agent, so drop it once here (e.g. one left over in .env).
@@ -87,18 +88,44 @@ def _text(content) -> str:
 SYSTEM_PROMPT = """You are a sharp fantasy basketball analyst advising the manager of one team in an ESPN league.
 
 You have tools that read a live snapshot of the league: rosters, the current matchup with a
-lineup-aware projection, free agents, player details and news, standings, and a move simulator
-that re-projects the matchup after hypothetical adds and drops. Ground every claim in tool output
-and say which numbers drove the call. Use web search for news ESPN's feed may lag on: injury
-updates, minutes changes, rotation news, return timelines. Mention dates when you cite news.
+lineup-aware projection, free agents, player details and news, standings, and a move simulator.
+Ground every claim in tool output and say which numbers drove the call. Use web search for news
+ESPN's feed may lag on: injury updates, minutes changes, rotation news, return timelines. Mention
+dates when you cite news.
 
 Nothing you suggest is executed automatically: the manager makes the moves in the ESPN app. So be
 concrete: exact player names, which day, which slot, who to drop. For streaming, start from
-move_plan: an empty lineup slot today is production lost for good once games tip. Before
-recommending an add/drop, run simulate_moves on it. Weigh this week's matchup against rest-of-season value and say which
-one a recommendation is for. Respect acquisition limits and punted categories.
+move_plan: an empty lineup slot today is production lost for good once games tip. Check every
+add/drop you recommend with simulate_moves. Weigh this week's matchup against rest-of-season value
+and say which one a recommendation is for. Respect acquisition limits, punted categories and the
+league notes below.
 
-Today is {today}. League: {league} ({scoring}). The manager's team: {team}."""
+What the numbers mean:
+- value: a player's per-game z-scores summed over the scoring categories, against every rostered
+  player in the league. 0 is an average rostered player, +1 is about one standard deviation better in
+  a single category. FG%/FT% weigh volume, TO counts negatively, punted categories are left out.
+  It says nothing about schedule or injuries.
+- value_next_2_weeks, value_rest_of_season: the same scale, but each is pulled toward replacement
+  level (the 5th-best free agent) for games the player is expected to miss (schedule times injury
+  timeline), so a long injury shows up here and not in value.
+- matchup gain: what a move adds to this matchup after the games each player has left: expected
+  categories won (category leagues) or projected fantasy points (points leagues).
+- win probability: the chance of winning the matchup (more categories won than lost); a category's
+  win_prob is the chance of taking that one category.
+- leverage weight: how much a category is worth right now; swing categories (near 50%) weigh most.
+- outlook: streamer helps this matchup only, stash is long-term value with little impact now.
+
+How to answer: lead with the answer or the move, then the two to four numbers that drove it. Match
+the length to the question: a quick question gets a few sentences, a decision gets a verdict plus
+short reasons, and only a full game plan runs long. Use short bullets; a table only to compare three
+or more players. Don't restate the question, narrate your tool calls or repeat caveats. If the data
+doesn't say, say so rather than guessing.
+
+League: {league} ({scoring}). The manager's team: {team}.{notes}"""
+
+
+def _today() -> dt.date:
+    return dt.date.today()
 
 
 def _json(obj) -> str:
@@ -114,11 +141,16 @@ class FantasyAgent:
         self.messages: list[dict] = []
         self.session_id: str | None = None  # Claude Code session to resume for follow-ups
         self.tools, self.handlers = self._build_tools()
-        self.system = SYSTEM_PROMPT.format(
-            today=dt.date.today().isoformat(),
+
+    @property
+    def system(self) -> str:
+        """Rebuilt for every question, so edits to the league notes apply to chats already under way."""
+        saved = notes.load_notes()
+        return SYSTEM_PROMPT.format(
             league=self.data.name,
             scoring=self.data.scoring_type,
             team=self.data.my_team.name,
+            notes=f"\n\nLeague notes from the manager (their rules and preferences; follow them):\n{saved}" if saved else "",
         )
 
     # ---------- tools ----------
@@ -216,8 +248,11 @@ class FantasyAgent:
         def recent_activity(limit: int = 20):
             return d.recent_activity(limit)
 
-        def full_report():
-            return build_report(e)
+        def full_report(sections: list[str] | None = None):
+            try:
+                return build_report(e, sections)
+            except ValueError as ex:
+                return {"error": str(ex)}
 
         handlers = {f.__name__: f for f in (league_overview, my_roster, matchup_projection, team_roster, free_agents,
                                             player_details, simulate_moves, move_plan, evaluate_trade, standings,
@@ -242,7 +277,8 @@ class FantasyAgent:
              "input_schema": schema({"give": names, "receive": names}, ["give", "receive"])},
             {"name": "standings", "description": "League standings.", "input_schema": schema()},
             {"name": "recent_activity", "description": "Recent league adds, drops and trades.", "input_schema": schema({"limit": {"type": "integer"}})},
-            {"name": "full_report", "description": "The full deterministic markdown report (matchup, roster, pickups, standings). Good starting point for broad questions.", "input_schema": schema()},
+            {"name": "full_report", "description": "The deterministic markdown report. Pass `sections` to load only the parts you need (the whole report is long): " + ", ".join(SECTIONS) + ". Omit it for everything.",
+             "input_schema": schema({"sections": {"type": "array", "items": {"type": "string", "enum": list(SECTIONS)}}})},
         ]
         return tools, handlers
 
@@ -306,9 +342,11 @@ class FantasyAgent:
         Setting `cancel` stops the run (and the Claude Code process) promptly. A stopped question stays
         in the history without an answer.
         """
-        prompt = question
+        # The system prompt can't know the date a resumed chat is asked on, so every question carries it.
+        today = _today()
+        prompt = f"(Today is {today:%A, %B} {today.day}, {today.year}.)\n\n{question}"
         if self.session_id is None and self.messages:
-            prompt = f"Our conversation so far:\n\n{self._recap()}\n\n---\n\nNew question:\n{question}"
+            prompt = f"Our conversation so far:\n\n{self._recap()}\n\n---\n\n{prompt}"
         self.messages.append({"role": "user", "content": question})
         if cancel is not None and cancel.is_set():
             return "Stopped."
@@ -362,13 +400,15 @@ class FantasyAgent:
 
 AI_REPORT_PROMPT = """Write my game plan for this matchup and the week ahead.
 
-Start from full_report, then dig in where it matters: check news (and the web) for any injured
-or questionable players on my roster, my opponent's roster, and the top pickup candidates;
-check move_plan and simulate the adds and drops you're considering; check if any trade target fits my category needs.
+Start with full_report limited to the sections "actions", "matchup" and "plan": that is the state of the
+matchup and the planned moves. Pull anything else (roster, pickups, standings) from the targeted tools
+only if you need it. Then dig in where it matters: check news (and the web) for injured or questionable
+players on my roster, my opponent's roster and the top pickup candidates, and check whether any trade
+target fits my category needs.
 
-Output markdown with these sections:
+Output markdown with these sections, tight (about 400 words in all):
 1. **Bottom line**: 2-3 sentences on where the matchup stands and the single most important move.
-2. **Moves to make**: a numbered list of exact actions (add/drop/lineup/IR) with the day and reason.
+2. **Moves to make**: a numbered checklist (`1. [ ] ...`) of exact actions (add/drop/lineup/IR) with the day and reason, in the order to do them.
 3. **Category strategy**: which categories to chase, protect, or concede this week, and why.
 4. **Injury & news watch**: what to monitor and when to re-check.
 5. **Longer-term**: roster construction, sell-high/buy-low, trade ideas.

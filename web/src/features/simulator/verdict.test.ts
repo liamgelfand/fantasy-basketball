@@ -14,6 +14,7 @@ const base: MoveResult = {
   category_deltas: {},
   projected_delta: {},
   notes: [],
+  on_date: null,
 }
 
 describe('moveVerdict', () => {
