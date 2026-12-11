@@ -1,22 +1,25 @@
-import { Badge } from '@mantine/core'
 import { titleCase } from '../lib/format'
 
-const COLORS: Record<string, string> = {
-  OUT: 'red',
-  INJURY_RESERVE: 'red',
-  SUSPENSION: 'gray',
-  DOUBTFUL: 'orange',
-  QUESTIONABLE: 'yellow',
-  DAY_TO_DAY: 'yellow',
+const TONE: Record<string, string> = {
+  OUT: 'neg',
+  INJURY_RESERVE: 'neg',
+  DOUBTFUL: 'warn',
+  QUESTIONABLE: 'warn',
+  DAY_TO_DAY: 'warn',
 }
 
 const SHORT: Record<string, string> = { DAY_TO_DAY: 'DTD', INJURY_RESERVE: 'IR', QUESTIONABLE: 'Q', DOUBTFUL: 'D' }
 
+/** Injury status as a small colored text tag, not a pill. */
 export function StatusBadge({ status }: { status: string }) {
   if (!status || status === 'ACTIVE') return null
   return (
-    <Badge size="xs" variant="light" color={COLORS[status] ?? 'gray'} title={titleCase(status)}>
+    <span
+      className={TONE[status] ?? undefined}
+      title={titleCase(status)}
+      style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.02em', color: TONE[status] ? undefined : 'var(--mantine-color-dimmed)' }}
+    >
       {SHORT[status] ?? titleCase(status)}
-    </Badge>
+    </span>
   )
 }

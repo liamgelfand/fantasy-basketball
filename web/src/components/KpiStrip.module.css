@@ -1,0 +1,44 @@
+/* The 1px grid gap shows the strip's background as hairlines, however the cells wrap. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(rem(150px), 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--fbb-border);
+  border: 1px solid var(--fbb-border);
+  border-radius: var(--mantine-radius-lg);
+  overflow: hidden;
+}
+
+.cell {
+  background: var(--fbb-surface);
+  padding: var(--mantine-spacing-lg);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  color: var(--mantine-color-dimmed);
+}
+
+.value {
+  margin: rem(4px) 0 0;
+  font-size: rem(22px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hero {
+  font-size: rem(30px);
+  line-height: 1.1;
+}
+
+.sub {
+  margin-top: rem(4px);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}

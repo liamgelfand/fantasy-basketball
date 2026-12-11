@@ -1,0 +1,43 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, rem(420px)), 1fr));
+  gap: var(--mantine-spacing-lg);
+  align-items: start;
+}
+
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mantine-spacing-md);
+  padding: rem(8px) 0;
+  border-top: 1px solid var(--fbb-border-subtle);
+  &:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.sign {
+  width: rem(12px);
+  text-align: center;
+  font-weight: 600;
+  color: var(--mantine-color-dimmed);
+}
+
+.what {
+  flex: 1;
+  min-width: 0;
+}
+
+.when {
+  flex-shrink: 0;
+}

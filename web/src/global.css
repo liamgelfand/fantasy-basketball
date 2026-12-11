@@ -1,26 +1,83 @@
-/* No visible scrollbars anywhere: the page itself never scrolls (AppShell.Main is the scroll
-   container, see AppLayout.module.css), and inner areas still scroll by wheel/trackpad. */
+/* The page itself never scrolls: the shell is a fixed-height grid and each pane scrolls on its own.
+   Scrollbars are thin and quiet instead of hidden, so overflow stays discoverable. */
+html,
+body,
+#root {
+  height: 100%;
+}
+
 html,
 body {
   overflow: hidden;
 }
 
 * {
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fbb-border) transparent;
 }
 
-*::-webkit-scrollbar {
-  display: none;
-}
-
-/* Numbers line up in columns everywhere; Inter's tabular figures do the work. */
 body {
+  font-size: 0.875rem;
+  line-height: 1.43;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1, 'cv11' 1;
+  font-feature-settings: 'cv11' 1, 'ss03' 1;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  letter-spacing: -0.01em;
+}
+
+b,
+strong,
+th {
+  font-weight: 600;
+}
+
+/* Every numeric cell lines up, right-aligned. */
+.num,
+td[align='right'],
+th[align='right'] {
+  font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {
   outline: 2px solid var(--mantine-primary-color-filled);
-  outline-offset: 1px;
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+::selection {
+  background: var(--fbb-accent-soft);
+}
+
+/* Positive / negative data text, always shown next to a sign or an arrow. */
+.pos {
+  color: var(--fbb-good);
+}
+.neg {
+  color: var(--fbb-bad);
+}
+.warn {
+  color: var(--fbb-warn);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

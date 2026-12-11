@@ -1,20 +1,43 @@
 /* One ruled row per step; the checkbox is the only control. */
 .steps {
   list-style: none;
-  margin: var(--mantine-spacing-xs) 0 0;
+  margin: 0;
   padding: 0;
-  border-top: 1px solid var(--fbb-border-subtle);
 }
 
 .step {
-  padding: var(--mantine-spacing-xs) 0;
-  border-bottom: 1px solid var(--fbb-border-subtle);
-
-  &:last-child {
-    border-bottom: none;
+  display: flex;
+  gap: var(--mantine-spacing-md);
+  padding: rem(10px) 0;
+  border-top: 1px solid var(--fbb-border-subtle);
+  transition: opacity 120ms var(--fbb-ease);
+  &:first-child {
+    border-top: 0;
+    padding-top: 0;
   }
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.stepBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
 }
 
 .num {
   min-width: rem(16px);
+}
+
+.gain {
+  margin-left: auto;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
 }

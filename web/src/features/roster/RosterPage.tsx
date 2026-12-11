@@ -1,5 +1,5 @@
 import { BarChart } from '@mantine/charts'
-import { Badge, Group, Paper, Stack, Text, Title } from '@mantine/core'
+import { Text } from '@mantine/core'
 import { useMemo } from 'react'
 import { useMeta, useRoster } from '../../api/queries'
 import type { PlayerRow, Roster } from '../../api/types'
@@ -7,7 +7,9 @@ import { DataTable, type Column } from '../../components/DataTable'
 import { PageHeader } from '../../components/PageHeader'
 import { nameColumn, numberColumn, statColumns, valueColumn } from '../../components/playerColumns'
 import { QueryState } from '../../components/QueryState'
+import { Section } from '../../components/Section'
 import { signed } from '../../lib/format'
+import { ME_COLOR } from '../../theme'
 
 export function RosterPage() {
   const roster = useRoster()
@@ -23,9 +25,9 @@ function RosterView({ roster, isPoints }: { roster: Roster; isPoints: boolean })
         label: 'Slot',
         sortValue: (p) => p.lineup_slot ?? '',
         render: (p) => (
-          <Badge variant={p.lineup_slot === 'BE' || p.lineup_slot === 'IR' ? 'outline' : 'light'} color="gray">
-            {p.lineup_slot ?? '—'}
-          </Badge>
+          <Text span size="xs" fw={500} c={p.lineup_slot === 'BE' || p.lineup_slot === 'IR' ? 'dimmed' : undefined}>
+            {p.lineup_slot ?? '-'}
+          </Text>
         ),
       },
       nameColumn(),
@@ -45,47 +47,56 @@ function RosterView({ roster, isPoints }: { roster: Roster; isPoints: boolean })
     .sort((a, b) => (b[metric] as number) - (a[metric] as number))
 
   return (
-    <Stack gap="lg">
+    <>
       <PageHeader
-        title="Your roster"
-        subtitle={`${roster.team.name} · ${roster.team.record}`}
-        right={
-          <Group gap="xs">
-            <Text size="sm" c="dimmed">
-              Weakest spots:
-            </Text>
-            {roster.weakest.map((w) => (
-              <Badge key={w.name} color="red" variant="light" title={w.reasons.join(' ') || undefined}>
-                {w.name} {signed(w.value)}
-              </Badge>
-            ))}
-          </Group>
+        title="Roster"
+        subtitle={
+          <>
+            {roster.team.name} · {roster.team.record}
+            {roster.weakest.length > 0 && (
+              <>
+                {' · Weakest: '}
+                {roster.weakest.map((w, i) => (
+                  <span key={w.name} title={w.reasons.join(' ') || undefined}>
+                    {i > 0 && ', '}
+                    {w.name} <span className="neg">{signed(w.value)}</span>
+                  </span>
+                ))}
+              </>
+            )}
+          </>
         }
       />
-      <Paper p={0}>
-        <DataTable rows={roster.players} columns={columns} rowKey={(p) => p.id} minWidth={900} />
-      </Paper>
-      <Paper>
-        <Title order={4} mb={4}>
-          {isPoints ? 'Fantasy points per game' : 'Player value'}
-        </Title>
-        <Text size="sm" c="dimmed" mb="md">
-          {isPoints ? 'Per-game production in your scoring' : 'Per-game z-score total vs every rostered player'}
-        </Text>
-        <BarChart
-          h={Math.max(240, chartData.length * 30)}
-          data={chartData}
-          dataKey="player"
-          orientation="vertical"
-          series={[{ name: metric, color: 'accent.6' }]}
-          getBarColor={(v) => (v >= 0 ? 'accent.6' : 'red.5')}
-          yAxisProps={{ width: 140 }}
-          gridAxis="x"
-          tickLine="none"
-          valueFormatter={(v) => v.toFixed(1)}
-          barProps={{ radius: 4 }}
-        />
-      </Paper>
-    </Stack>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Section title="Players" meta={`${roster.players.length} on the roster`} flush>
+          <DataTable
+            rows={roster.players}
+            columns={columns}
+            rowKey={(p) => p.id}
+            minWidth={900}
+            maxHeight={640}
+            emptyLabel="No players on this roster."
+          />
+        </Section>
+        <Section
+          title={isPoints ? 'Fantasy points per game' : 'Player value'}
+          meta={isPoints ? 'Per-game production in your scoring' : 'Per-game z-score total vs every rostered player'}
+        >
+          <BarChart
+            h={Math.max(240, chartData.length * 28)}
+            data={chartData}
+            dataKey="player"
+            orientation="vertical"
+            series={[{ name: metric, color: ME_COLOR }]}
+            getBarColor={(v) => (v >= 0 ? ME_COLOR : 'var(--fbb-bad-fill)')}
+            yAxisProps={{ width: 140 }}
+            gridAxis="x"
+            tickLine="none"
+            valueFormatter={(v) => v.toFixed(1)}
+            barProps={{ radius: 3 }}
+          />
+        </Section>
+      </div>
+    </>
   )
 }

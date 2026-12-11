@@ -50,7 +50,7 @@ cd web; npm install; npm run build; cd ..
 python -m fbb serve            # http://localhost:8000  (API docs at /api/docs)
 ```
 
-Pages: Matchup, Roster, Free agents, Simulator, Trades, League, Ask Claude (chat), and Report.
+Pages: Matchup, Roster, Free agents, Simulator, Trades, League, and Report. The Claude chat is docked on the right of the Matchup (home) page; Ctrl/Cmd+J toggles it and Ctrl/Cmd+K opens the command menu.
 The Matchup page opens with a **Today** panel: who plays and starts today, empty slots, lineup swaps (matched by position)
 and today's planned moves. The add/drop plan is a numbered checklist you can tick off as you make each move in ESPN.
 **League notes** (Settings, in the side bar) is free text for your own rules and habits; Claude reads it with every question.

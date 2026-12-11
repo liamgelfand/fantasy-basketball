@@ -1,6 +1,5 @@
 import {
   Alert,
-  Badge,
   Drawer,
   Group,
   Center,
@@ -12,12 +11,12 @@ import {
   Timeline,
   Title,
 } from '@mantine/core'
-import { IconNews } from '@tabler/icons-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { usePlayer } from '../../api/queries'
 import type { PlayerDetail } from '../../api/types'
 import { StatusBadge } from '../../components/StatusBadge'
 import { formatStat, longDate, shortDate, signed } from '../../lib/format'
+import classes from './PlayerDrawer.module.css'
 import { PlayerDrawerContext } from './usePlayerDrawer'
 
 const WINDOW_LABELS: Record<string, string> = {
@@ -42,8 +41,8 @@ export function PlayerDrawerProvider({ children }: { children: ReactNode }) {
         opened={playerId !== null}
         onClose={() => setPlayerId(null)}
         position="right"
-        size="lg"
-        title={<Text fw={700}>Player card</Text>}
+        size={480}
+        title={<Text fw={600}>Player</Text>}
       >
         {playerId !== null && <PlayerCard id={playerId} />}
       </Drawer>
@@ -77,7 +76,7 @@ function PlayerCardView({ p }: { p: PlayerDetail }) {
     <Stack gap="lg">
       <div>
         <Group gap="xs">
-          <Title order={2}>{p.name}</Title>
+          <Title order={2} fz={20}>{p.name}</Title>
           <StatusBadge status={p.status} />
         </Group>
         <Text c="dimmed">
@@ -85,7 +84,7 @@ function PlayerCardView({ p }: { p: PlayerDetail }) {
           {p.owner ? (p.is_mine ? 'On your team' : `Owned by ${p.owner}`) : 'Free agent'}
         </Text>
         {p.expected_return && (
-          <Text size="sm" c="orange" mt={4}>
+          <Text size="sm" className="warn" mt={4}>
             Expected back {longDate(p.expected_return)}
           </Text>
         )}
@@ -117,11 +116,11 @@ function PlayerCardView({ p }: { p: PlayerDetail }) {
 
       {windows.length > 0 && (
         <div>
-          <Text fw={700} mb="xs">
+          <Text fw={600} size="sm" mb="xs">
             Per-game stats
           </Text>
           <Table.ScrollContainer minWidth={420}>
-            <Table striped verticalSpacing={4} fz="xs">
+            <Table fz="xs" className={classes.table}>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th />
@@ -138,9 +137,9 @@ function PlayerCardView({ p }: { p: PlayerDetail }) {
                     <Table.Td fw={600} style={{ whiteSpace: 'nowrap' }}>
                       {WINDOW_LABELS[w] ?? w}
                       {w === p.stat_window && (
-                        <Badge size="xs" ml={4} variant="light">
+                        <Text span size="xs" c="dimmed" ml={6}>
                           used
-                        </Badge>
+                        </Text>
                       )}
                     </Table.Td>
                     {stats.map((s) => (
@@ -158,21 +157,21 @@ function PlayerCardView({ p }: { p: PlayerDetail }) {
 
       {p.upcoming_games.length > 0 && (
         <div>
-          <Text fw={700} mb="xs">
+          <Text fw={600} size="sm" mb="xs">
             Upcoming games
           </Text>
           <Group gap={6}>
             {p.upcoming_games.map((d) => (
-              <Badge key={d} variant="light" color="gray">
+              <Text key={d} size="xs" className={classes.date}>
                 {shortDate(d)}
-              </Badge>
+              </Text>
             ))}
           </Group>
         </div>
       )}
 
       <div>
-        <Text fw={700} mb="xs">
+        <Text fw={600} size="sm" mb="xs">
           Latest news
         </Text>
         {p.news_error && (
@@ -185,9 +184,9 @@ function PlayerCardView({ p }: { p: PlayerDetail }) {
             No recent news.
           </Text>
         )}
-        <Timeline bulletSize={20} lineWidth={2}>
+        <Timeline bulletSize={8} lineWidth={1}>
           {p.news.map((n, i) => (
-            <Timeline.Item key={i} bullet={<IconNews size={12} />} title={<Text size="sm" fw={600}>{n.headline}</Text>}>
+            <Timeline.Item key={i} bullet={<span />} title={<Text size="sm" fw={500}>{n.headline}</Text>}>
               {n.story && (
                 <Text size="xs" c="dimmed" lineClamp={4}>
                   {n.story}
@@ -209,10 +208,10 @@ function PlayerCardView({ p }: { p: PlayerDetail }) {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
+      <Text size="xs" c="dimmed" fw={500}>
         {label}
       </Text>
-      <Text fw={700} ff="heading" size="lg">
+      <Text fw={600} fz={20} lh="28px">
         {value}
       </Text>
     </div>

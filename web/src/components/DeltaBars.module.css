@@ -1,18 +1,18 @@
 .track {
   position: relative;
   flex: 1;
-  height: rem(18px);
+  height: rem(8px);
   border-radius: rem(4px);
-  background: var(--mantine-color-default-hover);
+  background: var(--fbb-selected);
 }
 
 .axis {
   position: absolute;
   left: 50%;
-  top: rem(-2px);
-  bottom: rem(-2px);
+  top: rem(-4px);
+  bottom: rem(-4px);
   width: 1px;
-  background: var(--mantine-color-default-border);
+  background: var(--fbb-border);
 }
 
 .bar {
@@ -20,17 +20,17 @@
   top: 0;
   bottom: 0;
   border-radius: rem(4px);
-  transition: width 300ms ease;
+  transition: width 200ms var(--fbb-ease);
 }
 
 .good {
-  background: var(--mantine-color-teal-6);
+  background: var(--fbb-good-fill);
 }
 
 .bad {
-  background: var(--mantine-color-red-6);
+  background: var(--fbb-bad-fill);
 }
 
 .neutral {
-  background: var(--mantine-color-gray-4);
+  background: var(--mantine-color-dimmed);
 }

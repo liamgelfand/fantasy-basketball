@@ -1,13 +1,13 @@
 .link {
-  font-weight: 600;
+  font-weight: 500;
   font-size: var(--mantine-font-size-sm);
   text-align: left;
   text-decoration-color: transparent;
   text-underline-offset: rem(3px);
-  transition: text-decoration-color 120ms ease, color 120ms ease;
+  transition: text-decoration-color 120ms var(--fbb-ease), color 120ms var(--fbb-ease);
 
   &:hover {
-    color: var(--mantine-primary-color-filled);
+    color: var(--mantine-color-anchor);
     text-decoration: underline;
     text-decoration-color: currentColor;
   }

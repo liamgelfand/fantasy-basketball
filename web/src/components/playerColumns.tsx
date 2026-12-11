@@ -1,4 +1,4 @@
-import { Badge, Group, Text } from '@mantine/core'
+import { Text } from '@mantine/core'
 import type { PlayerRow } from '../api/types'
 import { PlayerLink } from '../features/player/PlayerLink'
 import { formatStat, signed } from '../lib/format'
@@ -12,19 +12,18 @@ export function nameColumn<T extends PlayerRow>(): Column<T> {
     sticky: true,
     sortValue: (p) => p.name,
     render: (p) => (
-      <Group gap={6} wrap="nowrap">
-        <div>
-          <PlayerLink id={p.id}>{p.name}</PlayerLink>
-          <Text size="xs" c="dimmed">
-            {p.pro_team} · {p.positions.join('/') || '—'}
-          </Text>
-        </div>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+        <PlayerLink id={p.id}>{p.name}</PlayerLink>
+        <Text span size="xs" c="dimmed">
+          {p.pro_team} · {p.positions.join('/') || '-'}
+        </Text>
         <StatusBadge status={p.status} />
-      </Group>
+      </div>
     ),
   }
 }
 
+/** Z-score total as signed text: green above +2, red below zero, neutral between. */
 export function valueColumn<T extends PlayerRow>(): Column<T> {
   return {
     key: 'value',
@@ -33,9 +32,9 @@ export function valueColumn<T extends PlayerRow>(): Column<T> {
     title: 'Sum of per-game z-scores vs every rostered player',
     sortValue: (p) => p.value,
     render: (p) => (
-      <Badge variant="light" color={p.value >= 2 ? 'teal' : p.value >= 0 ? 'gray' : 'red'} w={56}>
+      <span className={p.value >= 2 ? 'pos' : p.value < 0 ? 'neg' : undefined} style={{ fontWeight: 500 }}>
         {signed(p.value)}
-      </Badge>
+      </span>
     ),
   }
 }

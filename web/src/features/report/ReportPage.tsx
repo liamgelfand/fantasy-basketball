@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core'
+import { Alert, Button, Loader, Text } from '@mantine/core'
 import { IconSparkles } from '@tabler/icons-react'
 import { useRef, useState } from 'react'
 import { api } from '../../api/endpoints'
@@ -6,6 +6,8 @@ import { useMeta, useReport } from '../../api/queries'
 import { Markdown } from '../../components/Markdown'
 import { PageHeader } from '../../components/PageHeader'
 import { QueryState } from '../../components/QueryState'
+import { Section } from '../../components/Section'
+import { ICON } from '../../nav'
 import { useSettings } from '../../state/useSettings'
 
 type PlanState =
@@ -64,18 +66,17 @@ export function ReportPage() {
       else setPlan({ status: 'error', message: err instanceof Error ? err.message : String(err) })
     }
   }
-
   // Closing the stream makes the server stop Claude before its next API call.
   const stopPlan = () => abort.current?.abort()
 
   return (
-    <Stack gap="lg">
+    <div style={{ maxWidth: 880 }}>
       <PageHeader
         title="Report"
         subtitle="Everything in one place, plus an AI-written game plan"
         right={
           <Button
-            leftSection={<IconSparkles size={18} />}
+            leftSection={<IconSparkles {...ICON} />}
             onClick={runPlan}
             loading={plan.status === 'running'}
             disabled={!meta.data?.chat_enabled}
@@ -85,43 +86,39 @@ export function ReportPage() {
           </Button>
         }
       />
-
-      {plan.status === 'running' && (
-        <Paper>
-          <Group justify="space-between">
-            <Group gap="sm">
-              <Loader size="sm" type="dots" />
-              <Text fw={600}>Claude is building your game plan… this can take a few minutes</Text>
-            </Group>
-            <Button size="xs" variant="default" onClick={stopPlan}>
-              Stop
-            </Button>
-          </Group>
-          {plan.tools.length > 0 && (
-            <Text size="xs" c="dimmed" mt="xs">
-              {plan.tools.length} lookups · latest: {plan.tools[plan.tools.length - 1]}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {plan.status === 'running' && (
+          <Section
+            title="Building your game plan"
+            meta="This can take a few minutes"
+            right={
+              <Button size="compact-xs" variant="default" onClick={stopPlan}>
+                Stop
+              </Button>
+            }
+          >
+            <Text size="sm" c="dimmed" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Loader size={12} />
+              {plan.tools.length > 0
+                ? `${plan.tools.length} lookups, latest: ${plan.tools[plan.tools.length - 1]}`
+                : 'Starting'}
             </Text>
-          )}
-        </Paper>
-      )}
-      {plan.status === 'error' && (
-        <Alert color="red" variant="light" title="Game plan failed">
-          {plan.message}
-        </Alert>
-      )}
-      {plan.status === 'done' && (
-        <Paper>
-          <Group gap="xs" mb="sm">
-            <IconSparkles size={18} color="var(--mantine-primary-color-filled)" />
-            <Title order={4}>Game plan</Title>
-          </Group>
-          <Markdown>{plan.text}</Markdown>
-        </Paper>
-      )}
-
-      <Paper>
-        <QueryState query={report}>{(r) => <Markdown>{r.markdown}</Markdown>}</QueryState>
-      </Paper>
-    </Stack>
+          </Section>
+        )}
+        {plan.status === 'error' && (
+          <Alert color="red" variant="light" title="Game plan failed">
+            {plan.message}
+          </Alert>
+        )}
+        {plan.status === 'done' && (
+          <Section title="Game plan">
+            <Markdown>{plan.text}</Markdown>
+          </Section>
+        )}
+        <Section title="Full report">
+          <QueryState query={report}>{(r) => <Markdown>{r.markdown}</Markdown>}</QueryState>
+        </Section>
+      </div>
+    </div>
   )
 }
