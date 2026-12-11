@@ -1,5 +1,6 @@
-import { Box, Group, Paper, Table, Text, Title, Tooltip } from '@mantine/core'
+import { Box, Table, Tooltip } from '@mantine/core'
 import type { CellState, Matchup } from '../../api/types'
+import { Section } from '../../components/Section'
 import { StatusBadge } from '../../components/StatusBadge'
 import { shortDate } from '../../lib/format'
 import { PlayerLink } from '../player/PlayerLink'
@@ -14,33 +15,25 @@ const CELL: Record<CellState, { label: string; className: string }> = {
 export function ScheduleGrid({ schedule }: { schedule: Matchup['schedule'] }) {
   if (!schedule.rows.length) return null
   return (
-    <Paper>
-      <Group justify="space-between" mb="md" align="flex-end">
-        <div>
-          <Title order={4}>Your schedule</Title>
-          <Text size="sm" c="dimmed">
-            Who plays each remaining day, and whether they get a starting slot
-          </Text>
-        </div>
-        <Group gap="md">
-          {(Object.keys(CELL) as CellState[]).map((s) => (
-            <Group key={s} gap={6}>
-              <Box className={`${classes.dot} ${CELL[s].className}`} />
-              <Text size="xs">{CELL[s].label}</Text>
-            </Group>
-          ))}
-        </Group>
-      </Group>
+    <Section
+      title="Your schedule"
+      meta="Who plays each remaining day"
+      flush
+      right={(Object.keys(CELL) as CellState[]).map((s) => (
+        <span key={s} className={classes.legend}>
+          <Box className={`${classes.dot} ${CELL[s].className}`} />
+          {CELL[s].label}
+        </span>
+      ))}
+    >
       <Table.ScrollContainer minWidth={420}>
-        <Table verticalSpacing={4} withRowBorders={false}>
+        <Table className={classes.table}>
           <Table.Thead>
             <Table.Tr>
               <Table.Th />
               {schedule.days.map((d) => (
                 <Table.Th key={d} ta="center">
-                  <Text size="xs" fw={600}>
-                    {shortDate(d)}
-                  </Text>
+                  {shortDate(d)}
                 </Table.Th>
               ))}
             </Table.Tr>
@@ -49,12 +42,10 @@ export function ScheduleGrid({ schedule }: { schedule: Matchup['schedule'] }) {
             {schedule.rows.map((row) => (
               <Table.Tr key={row.player_id}>
                 <Table.Td>
-                  <Group gap={6} wrap="nowrap">
-                    <Box style={{ whiteSpace: 'nowrap' }}>
-                      <PlayerLink id={row.player_id}>{row.player}</PlayerLink>
-                    </Box>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, whiteSpace: 'nowrap' }}>
+                    <PlayerLink id={row.player_id}>{row.player}</PlayerLink>
                     <StatusBadge status={row.status} />
-                  </Group>
+                  </div>
                 </Table.Td>
                 {row.cells.map((cell, i) => (
                   <Table.Td key={schedule.days[i]} ta="center">
@@ -72,6 +63,6 @@ export function ScheduleGrid({ schedule }: { schedule: Matchup['schedule'] }) {
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
-    </Paper>
+    </Section>
   )
 }

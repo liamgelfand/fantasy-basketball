@@ -1,38 +1,59 @@
+.table {
+  font-size: var(--mantine-font-size-sm);
+  & th {
+    height: rem(32px);
+    padding: 0 var(--mantine-spacing-md);
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 500;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--fbb-border);
+  }
+  & td {
+    height: rem(32px);
+    padding: 0 var(--mantine-spacing-md);
+    border-bottom: 1px solid var(--fbb-border-subtle);
+  }
+  & tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  & tbody tr:hover td {
+    background: var(--fbb-row-hover);
+  }
+}
+
 .cell,
 .empty {
-  width: rem(28px);
-  height: rem(16px);
+  width: rem(24px);
+  height: rem(8px);
   margin: 0 auto;
-  border-radius: var(--mantine-radius-xs);
+  border-radius: rem(4px);
 }
 
 .empty {
-  background: transparent;
-  border: 1px dashed var(--fbb-border);
+  background: var(--fbb-border-subtle);
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .dot {
-  width: rem(10px);
-  height: rem(10px);
-  border-radius: var(--mantine-radius-xs);
+  width: rem(8px);
+  height: rem(8px);
+  border-radius: 50%;
 }
 
 .starts {
-  background: var(--mantine-primary-color-filled);
+  background: var(--fbb-good-fill);
 }
 
 .bench {
-  background: var(--mantine-color-yellow-4);
-
-  @mixin dark {
-    background: var(--mantine-color-yellow-8);
-  }
+  background: var(--fbb-warn-fill);
 }
 
 .out {
-  background: var(--mantine-color-red-2);
-
-  @mixin dark {
-    background: var(--mantine-color-red-9);
-  }
+  background: var(--fbb-bad-fill);
 }

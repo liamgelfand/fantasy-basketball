@@ -1,18 +1,64 @@
 .root {
   font-size: var(--mantine-font-size-sm);
+  line-height: 1.5;
   overflow-wrap: anywhere;
-
   & > :first-child {
     margin-top: 0;
   }
-
   & > :last-child {
     margin-bottom: 0;
   }
-
+  & h1,
+  & h2,
+  & h3,
+  & h4 {
+    font-size: var(--mantine-font-size-md);
+    font-weight: 600;
+    margin: var(--mantine-spacing-lg) 0 var(--mantine-spacing-sm);
+  }
+  & h1 {
+    font-size: var(--mantine-font-size-lg);
+  }
+  & p,
+  & ul,
+  & ol {
+    margin: 0 0 var(--mantine-spacing-md);
+  }
+  & li {
+    margin-bottom: 2px;
+  }
+  & a {
+    color: var(--mantine-color-anchor);
+  }
   & table {
     display: block;
     overflow-x: auto;
+    border-collapse: collapse;
     font-size: var(--mantine-font-size-xs);
+    margin: 0 0 var(--mantine-spacing-md);
+  }
+  & th {
+    font-weight: 500;
+    color: var(--mantine-color-dimmed);
+    text-align: left;
+    padding: 6px 12px 6px 0;
+    border-bottom: 1px solid var(--fbb-border);
+    white-space: nowrap;
+  }
+  & td {
+    padding: 6px 12px 6px 0;
+    border-bottom: 1px solid var(--fbb-border-subtle);
+  }
+  & code {
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 0.92em;
+    background: var(--fbb-selected);
+    padding: 1px 4px;
+    border-radius: var(--mantine-radius-sm);
+  }
+  & hr {
+    border: 0;
+    border-top: 1px solid var(--fbb-border);
+    margin: var(--mantine-spacing-lg) 0;
   }
 }

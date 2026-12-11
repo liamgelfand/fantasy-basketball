@@ -1,4 +1,4 @@
-import { Group, ScrollArea, Table, Text, UnstyledButton } from '@mantine/core'
+import { ScrollArea, Table, Text, UnstyledButton } from '@mantine/core'
 import { IconChevronDown, IconChevronUp, IconSelector } from '@tabler/icons-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import classes from './DataTable.module.css'
@@ -21,11 +21,23 @@ interface Props<T> {
   initialSort?: { key: string; desc: boolean }
   highlight?: (row: T) => boolean
   minWidth?: number
+  /** The table scrolls inside this height with its header pinned. */
   maxHeight?: number
+  /** Shown when there are no rows, e.g. "No free agents match these filters." */
+  emptyLabel?: string
 }
 
-/** Sortable, horizontally scrollable table with an optional sticky first column. */
-export function DataTable<T>({ rows, columns, rowKey, initialSort, highlight, minWidth = 640, maxHeight }: Props<T>) {
+/** Dense sortable table: 34px rows, 1px dividers, sticky 12px headers, optional sticky first column. */
+export function DataTable<T>({
+  rows,
+  columns,
+  rowKey,
+  initialSort,
+  highlight,
+  minWidth = 640,
+  maxHeight = 560,
+  emptyLabel = 'Nothing to show yet.',
+}: Props<T>) {
   const [sort, setSort] = useState(initialSort ?? null)
 
   const sorted = useMemo(() => {
@@ -43,52 +55,60 @@ export function DataTable<T>({ rows, columns, rowKey, initialSort, highlight, mi
   const toggle = (key: string) =>
     setSort((s) => (s?.key === key ? { key, desc: !s.desc } : { key, desc: true }))
 
-  const table = (
-    <Table className={classes.table} miw={minWidth} stickyHeader={!!maxHeight}>
-      <Table.Thead>
-        <Table.Tr>
-          {columns.map((c) => {
-            const Icon = sort?.key === c.key ? (sort.desc ? IconChevronDown : IconChevronUp) : IconSelector
-            return (
-              <Table.Th key={c.key} ta={c.align} className={c.sticky ? classes.sticky : undefined} title={c.title}>
-                {c.sortValue ? (
-                  <UnstyledButton onClick={() => toggle(c.key)} className={classes.sortButton}>
-                    <Group gap={4} wrap="nowrap" justify={c.align === 'right' ? 'flex-end' : 'flex-start'}>
-                      <Text fw={600} size="xs" tt="uppercase">
-                        {c.label}
-                      </Text>
-                      <Icon size={12} />
-                    </Group>
-                  </UnstyledButton>
-                ) : (
-                  <Text fw={600} size="xs" tt="uppercase">
-                    {c.label}
-                  </Text>
-                )}
-              </Table.Th>
-            )
-          })}
-        </Table.Tr>
-      </Table.Thead>
-      <Table.Tbody>
-        {sorted.map((row) => (
-          <Table.Tr key={rowKey(row)} className={highlight?.(row) ? classes.highlight : undefined}>
-            {columns.map((c) => (
-              <Table.Td key={c.key} ta={c.align} className={c.sticky ? classes.sticky : undefined}>
-                {c.render(row)}
-              </Table.Td>
-            ))}
-          </Table.Tr>
-        ))}
-      </Table.Tbody>
-    </Table>
-  )
+  if (!rows.length) {
+    return (
+      <Text size="sm" c="dimmed" p="lg">
+        {emptyLabel}
+      </Text>
+    )
+  }
 
-  return maxHeight ? (
+  return (
     <ScrollArea.Autosize mah={maxHeight} type="auto">
-      {table}
+      <Table className={classes.table} miw={minWidth} stickyHeader>
+        <Table.Thead>
+          <Table.Tr>
+            {columns.map((c) => {
+              const active = sort?.key === c.key
+              const Icon = active ? (sort.desc ? IconChevronDown : IconChevronUp) : IconSelector
+              return (
+                <Table.Th
+                  key={c.key}
+                  ta={c.align}
+                  className={c.sticky ? classes.sticky : undefined}
+                  title={c.title}
+                  aria-sort={active ? (sort.desc ? 'descending' : 'ascending') : undefined}
+                >
+                  {c.sortValue ? (
+                    <UnstyledButton
+                      onClick={() => toggle(c.key)}
+                      className={classes.sortButton}
+                      data-active={active || undefined}
+                      data-align={c.align}
+                    >
+                      <span>{c.label}</span>
+                      <Icon size={12} stroke={1.5} />
+                    </UnstyledButton>
+                  ) : (
+                    c.label
+                  )}
+                </Table.Th>
+              )
+            })}
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
+          {sorted.map((row) => (
+            <Table.Tr key={rowKey(row)} data-highlight={highlight?.(row) || undefined}>
+              {columns.map((c) => (
+                <Table.Td key={c.key} ta={c.align} className={c.sticky ? classes.sticky : undefined}>
+                  {c.render(row)}
+                </Table.Td>
+              ))}
+            </Table.Tr>
+          ))}
+        </Table.Tbody>
+      </Table>
     </ScrollArea.Autosize>
-  ) : (
-    <Table.ScrollContainer minWidth={minWidth}>{table}</Table.ScrollContainer>
   )
 }

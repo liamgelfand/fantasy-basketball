@@ -279,6 +279,16 @@ def test_game_plan_loads_only_part_of_the_report():
     assert set(tool["input_schema"]["properties"]["sections"]["items"]["enum"]) == set(SECTIONS)
 
 
+def _has_emoji(text: str) -> bool:
+    return any(0x2190 <= ord(c) <= 0x2BFF and c not in "→←↑↓−" or ord(c) >= 0x1F000 or c == "️" for c in text)
+
+
+def test_report_has_no_emoji_and_prompt_forbids_them():
+    report = build_report(Engine(streaming_league()))
+    assert not _has_emoji(report)
+    assert any(label in report for label in ("Lean W", "Lean L", "Toss-up"))
+    assert "Never use emoji" in SYSTEM_PROMPT
+
 def test_every_question_carries_todays_date_even_in_an_old_chat(monkeypatch):
     prompts = []
 

@@ -1,14 +1,83 @@
-/* Full-height column: toolbar, scrolling thread, and a composer pinned to the bottom. */
-.page {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
+/* The docked assistant: 400px column, 1px left border, slides in over 200ms. */
+.dock {
+  --dock-w: rem(400px);
+  flex-shrink: 0;
+  width: 0;
+  overflow: hidden;
+  border-left: 1px solid transparent;
+  background: var(--mantine-color-body);
+  transition: width 200ms var(--fbb-ease), border-color 200ms var(--fbb-ease);
+  &[data-open] {
+    width: var(--dock-w);
+    border-left-color: var(--fbb-border);
+  }
 }
 
-.toolbar {
-  border-bottom: 1px solid var(--mantine-color-default-border);
+.dockInner {
+  display: flex;
+  flex-direction: column;
+  width: var(--dock-w);
+  height: 100%;
+  opacity: 0;
+  transform: translateX(16px);
+  transition: opacity 200ms var(--fbb-ease), transform 200ms var(--fbb-ease);
+  .dock[data-open] & {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Too narrow to sit beside the content: overlay it from the right instead. */
+@media (max-width: 75em) {
+  .dock {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 50;
+    width: min(var(--dock-w), 100%);
+    transform: translateX(100%);
+    transition: transform 200ms var(--fbb-ease);
+    &[data-open] {
+      width: min(var(--dock-w), 100%);
+      transform: none;
+    }
+  }
+  .dockInner {
+    width: 100%;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
   flex-shrink: 0;
+  height: rem(40px);
+  padding: 0 var(--mantine-spacing-md) 0 var(--mantine-spacing-lg);
+  border-bottom: 1px solid var(--fbb-border);
+}
+
+.headerTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mantine-spacing-sm);
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.model {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  font-family: var(--mantine-font-family-monospace);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .messages {
@@ -17,81 +86,111 @@
 }
 
 .thread {
-  max-width: rem(820px);
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-lg);
   padding: var(--mantine-spacing-lg);
-  min-height: 100%;
 }
 
 .empty {
-  flex: 1;
-  min-height: rem(420px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
 }
 
-.suggestion {
-  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
-  border: 1px solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-md);
-  background: var(--fbb-surface);
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-sm);
+}
+
+.chip {
+  padding: rem(3px) var(--mantine-spacing-md);
+  border: 1px solid var(--fbb-border);
+  border-radius: var(--mantine-radius-xl);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.5;
   text-align: left;
-  transition: border-color 120ms ease;
-
-  &:hover:not(:disabled) {
-    border-color: var(--mantine-primary-color-filled);
+  color: var(--mantine-color-text);
+  transition: background 120ms var(--fbb-ease), border-color 120ms var(--fbb-ease);
+  @mixin hover {
+    background: var(--fbb-row-hover);
   }
-
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
 }
 
-.userBubble {
-  max-width: min(80%, rem(620px));
-  padding: rem(8px) rem(12px);
-  border-radius: var(--mantine-radius-md);
-  background: var(--mantine-primary-color-filled);
-  color: var(--mantine-color-white);
+.userMessage {
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--fbb-selected);
+  font-size: var(--mantine-font-size-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .assistant {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
   min-width: 0;
-  padding-top: rem(4px);
+}
+
+.notice {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  padding-top: var(--mantine-spacing-sm);
+  border-top: 1px solid var(--fbb-border-subtle);
 }
 
 .toolToggle {
-  border-radius: var(--mantine-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
 }
 
 .toolList {
-  border-left: 2px solid var(--mantine-color-default-border);
+  margin-top: var(--mantine-spacing-xs);
+  padding-left: var(--mantine-spacing-md);
+  border-left: 1px solid var(--fbb-border);
 }
 
 .composerBar {
   flex-shrink: 0;
-  padding: var(--mantine-spacing-sm) var(--mantine-spacing-lg) var(--mantine-spacing-md);
-  border-top: 1px solid var(--mantine-color-default-border);
-  background: var(--fbb-surface);
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-lg) var(--mantine-spacing-md);
+  border-top: 1px solid var(--fbb-border);
 }
 
 .composer {
-  max-width: rem(820px);
-  margin: 0 auto;
-  border-radius: var(--mantine-radius-md);
-  padding-left: var(--mantine-spacing-md) !important;
-  transition: border-color 120ms ease;
-
+  display: flex;
+  align-items: flex-end;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-xs) var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  border: 1px solid var(--fbb-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--fbb-surface);
+  transition: border-color 120ms var(--fbb-ease);
   &:focus-within {
-    border-color: var(--mantine-primary-color-filled);
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: 2px;
   }
 }
 
 .input {
   flex: 1;
-
   & textarea {
-    padding-top: rem(8px);
-    padding-bottom: rem(8px);
+    padding-top: rem(4px);
+    padding-bottom: rem(4px);
+    min-height: rem(28px);
   }
+}
+
+.hint {
+  margin-top: var(--mantine-spacing-sm);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
 }

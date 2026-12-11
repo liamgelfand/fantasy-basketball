@@ -52,7 +52,7 @@ export function NotesEditor({
         <Text size="xs" c="dimmed">
           {text.length} / {MAX_NOTES_CHARS}
         </Text>
-        <Button size="xs" variant="light" disabled={!dirty} loading={saving} onClick={() => onSave(text)}>
+        <Button size="xs" variant="default" disabled={!dirty} loading={saving} onClick={() => onSave(text)}>
           Save notes
         </Button>
       </Group>

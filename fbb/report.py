@@ -45,7 +45,7 @@ def _matchup(engine: Engine) -> list[str]:
     add("")
     rows = []
     for c in proj.categories:
-        lean = "✅" if c.win_prob >= 0.7 else "❌" if c.win_prob <= 0.3 else "⚖️"
+        lean = "Lean W" if c.win_prob >= 0.7 else "Lean L" if c.win_prob <= 0.3 else "Toss-up"
         rows.append([c.stat, _fmt(c.stat, c.mine_now), _fmt(c.stat, c.theirs_now),
                      _fmt(c.stat, c.mine_final), _fmt(c.stat, c.theirs_final), f"{lean} {_pct(c.win_prob)}"])
     add(_table(["Cat", "You now", "Opp now", "You proj", "Opp proj", "Win %"], rows))
@@ -76,14 +76,14 @@ def _roster(engine: Engine) -> list[str]:
         l15, season = p.windows.get("last_15"), p.windows.get("season")
         if l15 and season:
             delta = engine.valuer.total(_with(p, l15)) - engine.valuer.total(_with(p, season))
-            trend = "🔥" if delta > 1.5 else "🧊" if delta < -1.5 else ""
+            trend = "(Hot)" if delta > 1.5 else "(Cold)" if delta < -1.5 else ""
         status = "" if p.injury_status in ("ACTIVE", "", None) else p.injury_status
         rows.append([p.lineup_slot, f"{p.name} {trend}".strip(), p.pro_team, status, engine.games_left(p),
                      f"{engine.value(p):+.1f}", f"{engine.ros_value(p):+.1f}"] + [_fmt(s, stat(p, s)) for s in stats])
     lines.append(_table(["Slot", "Player", "Tm", "Status", "G left", "Value", "ROS"] + stats, rows))
     lines.append("\n_Value = sum of per-game z-scores vs all rostered players (punted cats excluded). ROS = rest-of-season "
                  "value: Value scaled by expected games left (schedule, injury timeline), pulled toward replacement level "
-                 "for missed games. 🔥/🧊 = last 15 days well above/below season._\n")
+                 "for missed games. Hot/Cold = last 15 days well above/below season._\n")
     return lines
 
 
@@ -154,7 +154,7 @@ def _long_term(engine: Engine) -> list[str]:
 def _standings(engine: Engine) -> list[str]:
     d = engine.data
     me = d.my_team
-    rows = [[t.standing, t.name + (" ⬅️" if t.id == me.id else ""), t.record] for t in d.standings()]
+    rows = [[t.standing, t.name + (" (you)" if t.id == me.id else ""), t.record] for t in d.standings()]
     lines = ["## Standings", _table(["#", "Team", "Record"], rows), ""]
     limit, used, _ = engine.weekly_adds
     if limit:

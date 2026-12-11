@@ -1,4 +1,4 @@
-import { Button, Center, Loader, Stack, Text, Title } from '@mantine/core'
+import { Button, Center, Skeleton, Stack, Text, Title } from '@mantine/core'
 import { lazy, Suspense, type ComponentType } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import { AppLayout } from './components/AppLayout'
@@ -14,7 +14,6 @@ const FreeAgentsPage = page(() => import('./features/free-agents/FreeAgentsPage'
 const SimulatorPage = page(() => import('./features/simulator/SimulatorPage'), 'SimulatorPage')
 const TradesPage = page(() => import('./features/trades/TradesPage'), 'TradesPage')
 const LeaguePage = page(() => import('./features/league/LeaguePage'), 'LeaguePage')
-const ChatPage = page(() => import('./features/chat/ChatPage'), 'ChatPage')
 const ReportPage = page(() => import('./features/report/ReportPage'), 'ReportPage')
 
 const routes: [string | undefined, ComponentType][] = [
@@ -24,7 +23,6 @@ const routes: [string | undefined, ComponentType][] = [
   ['simulator', SimulatorPage],
   ['trades', TradesPage],
   ['league', LeaguePage],
-  ['chat', ChatPage],
   ['report', ReportPage],
 ]
 
@@ -48,9 +46,11 @@ export function App() {
 
 function PageLoader() {
   return (
-    <Center mih={240}>
-      <Loader type="dots" />
-    </Center>
+    <Stack gap={1} aria-busy="true">
+      {Array.from({ length: 6 }, (_, i) => (
+        <Skeleton key={i} h={34} opacity={1 - i * 0.12} />
+      ))}
+    </Stack>
   )
 }
 

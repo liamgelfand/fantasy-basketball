@@ -20,16 +20,16 @@ interface Props {
 export function DeltaBars({ rows, format, reverse = [] }: Props) {
   const max = Math.max(...rows.map((r) => Math.abs(r.value)), 1e-9)
   return (
-    <Stack gap={6}>
+    <Stack gap={0}>
       {rows.map((r) => {
         const lowerIsBetter = reverse.includes(r.stat)
         const good = lowerIsBetter ? r.value < 0 : r.value > 0
         const tone = r.value === 0 ? classes.neutral : good ? classes.good : classes.bad
-        const textColor = r.value === 0 ? 'dimmed' : good ? 'teal.7' : 'red.7'
+        const textClass = r.value === 0 ? undefined : good ? 'pos' : 'neg'
         const width = `${(Math.abs(r.value) / max) * 50}%`
         return (
-          <Group key={r.stat} gap="sm" wrap="nowrap">
-            <Text size="sm" fw={600} w={56} ta="right">
+          <Group key={r.stat} gap="md" wrap="nowrap" h={32}>
+            <Text size="sm" fw={500} w={48}>
               {r.stat}
             </Text>
             <Tooltip label={`${r.stat}: ${format(r.value, r.stat)}${lowerIsBetter ? ' (lower is better)' : ''}`}>
@@ -41,7 +41,7 @@ export function DeltaBars({ rows, format, reverse = [] }: Props) {
                 />
               </Box>
             </Tooltip>
-            <Text size="sm" w={64} fw={600} c={textColor}>
+            <Text size="sm" w={64} fw={500} ta="right" className={textClass}>
               {format(r.value, r.stat)}
             </Text>
           </Group>

@@ -1,4 +1,4 @@
-import { ActionIcon, Group, Paper, Text, Textarea, Tooltip } from '@mantine/core'
+import { ActionIcon, Textarea, Tooltip } from '@mantine/core'
 import { IconArrowUp, IconPlayerStopFilled } from '@tabler/icons-react'
 import { useState, type KeyboardEvent } from 'react'
 import classes from './Chat.module.css'
@@ -13,7 +13,7 @@ interface Props {
   disabled: boolean
 }
 
-/** Pinned to the bottom of the chat page. Enter sends, Shift+Enter adds a new line. */
+/** Pinned to the bottom of the assistant panel. Enter sends, Shift+Enter adds a new line. */
 export function ChatComposer({ onSend, onStop, busy, disabled }: Props) {
   const [text, setText] = useState('')
   const canSend = !busy && !disabled && text.trim().length > 0
@@ -23,7 +23,6 @@ export function ChatComposer({ onSend, onStop, busy, disabled }: Props) {
     onSend(text)
     setText('')
   }
-
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault()
@@ -33,46 +32,35 @@ export function ChatComposer({ onSend, onStop, busy, disabled }: Props) {
 
   return (
     <div className={classes.composerBar}>
-      <Paper className={classes.composer} p={6}>
-        <Group gap={6} align="flex-end" wrap="nowrap">
-          <Textarea
-            aria-label="Message Claude"
-            placeholder={disabled ? 'Claude is not configured' : 'Ask about your team…'}
-            value={text}
-            onChange={(e) => setText(e.currentTarget.value)}
-            onKeyDown={onKeyDown}
-            autosize
-            minRows={1}
-            maxRows={8}
-            maxLength={MAX_LENGTH}
-            variant="unstyled"
-            disabled={disabled}
-            className={classes.input}
-            autoFocus
-          />
-          {busy ? (
-            <Tooltip label="Stop Claude">
-              <ActionIcon size={34} radius="sm" variant="filled" color="gray" onClick={onStop} aria-label="Stop">
-                <IconPlayerStopFilled size={16} />
-              </ActionIcon>
-            </Tooltip>
-          ) : (
-            <ActionIcon
-              size={34}
-              radius="sm"
-              variant="filled"
-              onClick={submit}
-              disabled={!canSend}
-              aria-label="Send"
-            >
-              <IconArrowUp size={20} stroke={2.5} />
+      <div className={classes.composer}>
+        <Textarea
+          aria-label="Message Claude"
+          placeholder={disabled ? 'Claude is not configured' : 'Ask about your team'}
+          value={text}
+          onChange={(e) => setText(e.currentTarget.value)}
+          onKeyDown={onKeyDown}
+          autosize
+          minRows={1}
+          maxRows={6}
+          maxLength={MAX_LENGTH}
+          variant="unstyled"
+          size="sm"
+          disabled={disabled}
+          className={classes.input}
+        />
+        {busy ? (
+          <Tooltip label="Stop">
+            <ActionIcon size="md" variant="filled" color="gray" onClick={onStop} aria-label="Stop">
+              <IconPlayerStopFilled size={14} />
             </ActionIcon>
-          )}
-        </Group>
-      </Paper>
-      <Text size="xs" c="dimmed" ta="center" mt={6}>
-        Enter to send · Shift+Enter for a new line · Suggestions only: you make the moves in ESPN
-      </Text>
+          </Tooltip>
+        ) : (
+          <ActionIcon size="md" variant="filled" color="accent" onClick={submit} disabled={!canSend} aria-label="Send">
+            <IconArrowUp size={16} stroke={1.5} />
+          </ActionIcon>
+        )}
+      </div>
+      <div className={classes.hint}>Enter to send. Suggestions only: you make the moves in ESPN.</div>
     </div>
   )
 }

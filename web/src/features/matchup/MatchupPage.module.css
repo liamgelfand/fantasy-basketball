@@ -1,14 +1,20 @@
-.hero {
-  background: var(--fbb-surface);
+/* Two columns when there is room (assistant closed or a wide screen), one when there isn't. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, rem(440px)), 1fr));
+  gap: var(--mantine-spacing-lg);
+  margin-top: var(--mantine-spacing-lg);
+  align-items: start;
 }
 
-.versus {
-  font-size: clamp(rem(18px), 2.4vw, rem(24px));
-  line-height: 1.2;
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-lg);
+  min-width: 0;
 }
 
 .vs {
   color: var(--mantine-color-dimmed);
   font-weight: 400;
-  margin: 0 rem(4px);
 }

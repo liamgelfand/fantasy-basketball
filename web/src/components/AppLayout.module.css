@@ -1,32 +1,296 @@
-.header {
-  background: var(--fbb-surface);
-  border-bottom: 1px solid var(--fbb-border);
-}
-
-.brand {
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-
-.teamCard {
-  background: var(--fbb-surface-muted);
-}
-
-.navLink {
-  border-radius: var(--mantine-radius-sm);
-  margin-bottom: 1px;
-  padding-block: 6px;
-}
-
-/* html/body don't scroll (global.css), so the main area is its own scroll container. */
-.main {
+/* Shell: fixed-height grid. The sidebar and the content column each own their scrolling. */
+.shell {
+  --sidebar-w: rem(224px);
+  --topbar-h: rem(44px);
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   height: 100dvh;
+  background: var(--mantine-color-body);
+  transition: grid-template-columns 200ms var(--fbb-ease);
+  &[data-collapsed] {
+    --sidebar-w: rem(56px);
+  }
+}
+
+/* Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--mantine-spacing-sm);
+  gap: var(--mantine-spacing-sm);
+  background: var(--fbb-surface-muted);
+  border-right: 1px solid var(--fbb-border);
+  overflow: hidden;
+}
+
+.team {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  height: rem(40px);
+  padding: 0 var(--mantine-spacing-sm);
+  min-width: 0;
+}
+
+.abbrev {
+  flex-shrink: 0;
+  width: rem(24px);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--mantine-color-text);
+}
+
+.teamText {
+  min-width: 0;
+  opacity: 1;
+  transition: opacity 120ms var(--fbb-ease);
+}
+
+.teamName {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.teamMeta {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  line-height: 1.3;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
 }
 
-/* The chat page manages its own scroll so the composer stays pinned to the bottom. */
-.mainChat {
-  overflow-y: hidden;
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  height: rem(32px);
+  padding: 0 var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-md);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  color: var(--mantine-color-dimmed);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 120ms var(--fbb-ease), color 120ms var(--fbb-ease);
+  & svg {
+    flex-shrink: 0;
+  }
+  @mixin hover {
+    background: var(--fbb-row-hover);
+    color: var(--mantine-color-text);
+  }
+  &[aria-current='page'] {
+    background: var(--fbb-selected);
+    color: var(--mantine-color-text);
+  }
+  &:active {
+    background: var(--fbb-selected);
+  }
+}
+
+.itemLabel {
+  opacity: 1;
+  transition: opacity 120ms var(--fbb-ease);
+}
+
+.sidebarFoot {
+  border-top: 1px solid var(--fbb-border-subtle);
+  padding-top: var(--mantine-spacing-sm);
+}
+
+.shell[data-collapsed] {
+  & .teamText,
+  & .itemLabel {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Top bar */
+.body {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-md);
+  flex-shrink: 0;
+  height: var(--topbar-h);
+  padding: 0 var(--mantine-spacing-lg);
+  border-bottom: 1px solid var(--fbb-border);
+  background: var(--mantine-color-body);
+}
+
+.menuButton {
+  display: none;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+  font-size: var(--mantine-font-size-sm);
+  white-space: nowrap;
+}
+
+.crumbRoot {
+  color: var(--mantine-color-dimmed);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crumbSep {
+  color: var(--mantine-color-dimmed);
+  opacity: 0.6;
+}
+
+.crumbCurrent {
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  flex-shrink: 0;
+}
+
+.asOf {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  margin-right: var(--mantine-spacing-sm);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  height: rem(28px);
+  padding: 0 var(--mantine-spacing-sm);
+  margin-right: var(--mantine-spacing-xs);
+  border: 1px solid var(--fbb-border);
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  transition: background 120ms var(--fbb-ease), border-color 120ms var(--fbb-ease);
+  @mixin hover {
+    background: var(--fbb-row-hover);
+  }
+}
+
+.searchLabel {
+  min-width: rem(40px);
+  text-align: left;
+}
+
+.toggle[data-active] {
+  background: var(--fbb-selected);
+  color: var(--mantine-color-text);
+}
+
+/* Content: the page scrolls on its own, the docked assistant beside it scrolls separately. */
+.content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--fbb-page-pad);
+}
+
+.page {
+  max-width: rem(1200px);
+  margin: 0 auto;
+}
+
+.scrim {
+  display: none;
+}
+
+/* Narrow: the sidebar becomes an overlay opened from the top bar. */
+@media (max-width: 48em) {
+  .shell,
+  .shell[data-collapsed] {
+    grid-template-columns: minmax(0, 1fr);
+    --sidebar-w: rem(224px);
+  }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 200;
+    width: var(--sidebar-w);
+    transform: translateX(-100%);
+    transition: transform 200ms var(--fbb-ease);
+  }
+  .shell[data-mobile-open] .sidebar {
+    transform: translateX(0);
+  }
+  .shell[data-collapsed] .teamText,
+  .shell[data-collapsed] .itemLabel {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .sidebarFoot {
+    display: none;
+  }
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    background: var(--fbb-scrim);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--fbb-ease);
+  }
+  .shell[data-mobile-open] .scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .menuButton {
+    display: inline-flex;
+    margin-left: calc(var(--mantine-spacing-xs) * -1);
+  }
+  .topbar {
+    padding: 0 var(--mantine-spacing-md);
+    justify-content: flex-start;
+  }
+  .crumbs {
+    flex: 1;
+  }
+  .crumbRoot,
+  .crumbSep,
+  .searchLabel {
+    display: none;
+  }
+  .search {
+    padding: 0 var(--mantine-spacing-xs);
+    & :global(.mantine-Kbd-root) {
+      display: none;
+    }
+  }
+  .main {
+    padding: var(--mantine-spacing-md);
+  }
 }

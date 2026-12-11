@@ -1,0 +1,47 @@
+.table {
+  font-size: var(--mantine-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  & th {
+    height: rem(32px);
+    padding: 0 var(--mantine-spacing-md);
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 500;
+    border-bottom: 1px solid var(--fbb-border);
+  }
+  & td {
+    height: var(--fbb-row-h);
+    padding: 0 var(--mantine-spacing-md);
+    border-bottom: 1px solid var(--fbb-border-subtle);
+  }
+  & tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  & tbody tr:hover td {
+    background: var(--fbb-row-hover);
+  }
+}
+
+.prob {
+  font-weight: 500;
+  padding-right: 0 !important;
+  width: rem(48px);
+}
+
+.barCell {
+  width: rem(72px);
+}
+
+.track {
+  height: rem(4px);
+  border-radius: rem(2px);
+  background: var(--fbb-selected);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: rem(2px);
+  background: currentColor;
+  transition: width 200ms var(--fbb-ease);
+}

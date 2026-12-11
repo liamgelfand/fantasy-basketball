@@ -1,37 +1,28 @@
-import { Badge, Group, Paper, SimpleGrid, Stack, Text, Timeline, Title } from '@mantine/core'
-import { IconArrowsExchange, IconMinus, IconPlus } from '@tabler/icons-react'
+import { Text } from '@mantine/core'
 import { useActivity, useStandings } from '../../api/queries'
 import type { Activity, Standing } from '../../api/types'
 import { DataTable, type Column } from '../../components/DataTable'
 import { PageHeader } from '../../components/PageHeader'
 import { QueryState } from '../../components/QueryState'
+import { Section } from '../../components/Section'
+import classes from './LeaguePage.module.css'
 
 const standingColumns: Column<Standing>[] = [
-  {
-    key: 'standing',
-    label: '#',
-    sortValue: (t) => t.standing,
-    render: (t) => (
-      <Text size="sm" fw={600}>
-        {t.standing}
-      </Text>
-    ),
-  },
+  { key: 'standing', label: '#', sortValue: (t) => t.standing, render: (t) => t.standing },
   {
     key: 'name',
     label: 'Team',
     sortValue: (t) => t.name,
     render: (t) => (
-      <Group gap={6} wrap="nowrap">
-        <Text size="sm" fw={t.is_me ? 700 : 500}>
-          {t.name}
-        </Text>
+      <>
+        {t.name}
         {t.is_me && (
-          <Badge size="xs" variant="filled">
-            You
-          </Badge>
+          <Text span size="xs" c="dimmed">
+            {' '}
+            (you)
+          </Text>
         )}
-      </Group>
+      </>
     ),
   },
   { key: 'record', label: 'Record', render: (t) => t.record },
@@ -48,13 +39,10 @@ export function LeaguePage() {
   const standings = useStandings()
   const activity = useActivity()
   return (
-    <Stack gap="md">
-      <PageHeader title="League" />
-      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-        <Paper p={0}>
-          <Title order={4} p="md" pb="xs">
-            Standings
-          </Title>
+    <>
+      <PageHeader title="League" subtitle="Standings and what the other managers just did" />
+      <div className={classes.grid}>
+        <Section title="Standings" flush>
           <QueryState query={standings}>
             {(rows) => (
               <DataTable
@@ -64,45 +52,53 @@ export function LeaguePage() {
                 initialSort={{ key: 'standing', desc: false }}
                 highlight={(t) => t.is_me}
                 minWidth={360}
+                emptyLabel="No standings yet."
               />
             )}
           </QueryState>
-        </Paper>
-        <Paper>
-          <Title order={4} mb="md">
-            Recent activity
-          </Title>
-          <QueryState query={activity}>{(rows) => <ActivityFeed rows={rows} />}</QueryState>
-        </Paper>
-      </SimpleGrid>
-    </Stack>
+        </Section>
+        <Section title="Recent activity">
+          <QueryState query={activity} rows={5}>
+            {(rows) => <ActivityFeed rows={rows} />}
+          </QueryState>
+        </Section>
+      </div>
+    </>
   )
 }
 
-function actionStyle(action: string) {
+/** Adds, drops and trades read as signed text: +/-/swap marks, no icons in colored circles. */
+function mark(action: string): { sign: string; tone?: string } {
   const a = action.toUpperCase()
-  if (a.includes('DROP')) return { color: 'red', icon: <IconMinus size={12} /> }
-  if (a.includes('TRADE')) return { color: 'accent', icon: <IconArrowsExchange size={12} /> }
-  return { color: 'teal', icon: <IconPlus size={12} /> }
+  if (a.includes('DROP')) return { sign: '-', tone: 'neg' }
+  if (a.includes('TRADE')) return { sign: '~' }
+  return { sign: '+', tone: 'pos' }
 }
 
 function ActivityFeed({ rows }: { rows: Activity[] }) {
-  if (!rows.length) return <Text c="dimmed">Quiet league so far.</Text>
+  if (!rows.length) {
+    return (
+      <Text size="sm" c="dimmed">
+        No adds, drops or trades yet.
+      </Text>
+    )
+  }
   return (
-    <Timeline bulletSize={22} lineWidth={2}>
+    <ul className={classes.feed}>
       {rows.map((r, i) => {
-        const style = actionStyle(r.action)
+        const m = mark(r.action)
         return (
-          <Timeline.Item key={`${r.date}-${r.player}-${i}`} bullet={style.icon} color={style.color}>
-            <Text size="sm">
+          <li key={`${r.date}-${r.player}-${i}`} className={classes.item}>
+            <span className={`${classes.sign} ${m.tone ?? ''}`}>{m.sign}</span>
+            <Text size="sm" className={classes.what}>
               <b>{r.team}</b> {r.action.toLowerCase()} <b>{r.player}</b>
             </Text>
-            <Text size="xs" c="dimmed">
+            <Text size="xs" c="dimmed" className={classes.when}>
               {r.date}
             </Text>
-          </Timeline.Item>
+          </li>
         )
       })}
-    </Timeline>
+    </ul>
   )
 }
