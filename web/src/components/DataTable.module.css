@@ -1,5 +1,5 @@
 .table {
-  font-size: var(--mantine-font-size-sm);
+  font-size: var(--mantine-font-size-xs);
   font-variant-numeric: tabular-nums;
   border-collapse: separate;
   border-spacing: 0;
@@ -10,7 +10,7 @@
     z-index: 2;
     height: rem(32px);
     padding: 0 var(--mantine-spacing-md);
-    background: var(--fbb-surface);
+    background: var(--mantine-color-body);
     color: var(--mantine-color-dimmed);
     font-size: var(--mantine-font-size-xs);
     font-weight: 500;
@@ -77,7 +77,7 @@
 
 .table tbody td.sticky {
   z-index: 1;
-  background: var(--fbb-surface);
+  background: var(--mantine-color-body);
 }
 
 .table tbody tr:hover td.sticky {
@@ -86,4 +86,10 @@
 
 .table tbody tr[data-highlight] td.sticky {
   background: var(--fbb-selected);
+}
+
+/* Tables line up with the page edge instead of being indented inside a box. */
+.table thead th:first-child,
+.table tbody td:first-child {
+  padding-left: 0;
 }

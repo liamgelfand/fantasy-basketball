@@ -135,6 +135,21 @@ def cmd_desktop(args) -> None:
     desktop.run()
 
 
+def cmd_build(args) -> None:
+    from . import desktop
+
+    web = desktop.WEB_DIR
+    if not args.force and not desktop.needs_build(web):
+        print("Web app is up to date.")
+        return
+    try:
+        desktop.build_web_client(web, on_status=print)
+    except desktop.BuildError as exc:
+        print(exc, file=sys.stderr)
+        raise SystemExit(1) from exc
+    print("Web app built.")
+
+
 def main(argv: list[str] | None = None) -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # emoji in tables on Windows consoles
@@ -164,6 +179,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--reload", action="store_true", help="auto-reload on code changes (development)")
     p.add_argument("--no-browser", action="store_true", help="don't open a browser tab")
     p.set_defaults(fn=cmd_serve)
+
+    p = sub.add_parser("build", help="build the web app if it is missing or older than its sources")
+    p.add_argument("--force", action="store_true", help="rebuild even if it looks up to date")
+    p.set_defaults(fn=cmd_build)
 
     p = sub.add_parser("desktop", help="open Fantasy HQ in its own window (what the desktop shortcut runs)")
     group = p.add_mutually_exclusive_group()

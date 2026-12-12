@@ -1,0 +1,33 @@
+.root {
+  border-top: 1px solid var(--fbb-border);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  width: 100%;
+  padding: var(--mantine-spacing-md) 0;
+  color: var(--mantine-color-dimmed);
+  transition: color 120ms var(--fbb-ease);
+  @mixin hover {
+    color: var(--mantine-color-text);
+  }
+}
+
+.title {
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+  color: var(--mantine-color-text);
+}
+
+.meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 var(--mantine-spacing-md);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.body {
+  padding-bottom: var(--mantine-spacing-lg);
+}

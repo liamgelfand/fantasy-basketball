@@ -1,7 +1,7 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(rem(300px), rem(360px)) minmax(0, 1fr);
-  gap: var(--mantine-spacing-lg);
+  gap: var(--mantine-spacing-xl);
   align-items: start;
 }
 
@@ -14,7 +14,7 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--mantine-spacing-lg);
+  gap: var(--mantine-spacing-xl);
   align-items: flex-start;
   & > * {
     width: 100%;
@@ -27,7 +27,7 @@
 .result {
   display: flex;
   flex-direction: column;
-  gap: var(--mantine-spacing-lg);
+  gap: var(--mantine-spacing-xl);
   min-width: 0;
 }
 

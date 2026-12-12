@@ -2,6 +2,7 @@ import { ActionIcon, Textarea, Tooltip } from '@mantine/core'
 import { IconArrowUp, IconPlayerStopFilled } from '@tabler/icons-react'
 import { useState, type KeyboardEvent } from 'react'
 import classes from './Chat.module.css'
+import { CHAT_INPUT_ID } from './focus'
 
 // Matches the server's ChatMessage limit.
 const MAX_LENGTH = 4000
@@ -11,10 +12,11 @@ interface Props {
   onStop: () => void
   busy: boolean
   disabled: boolean
+  autoFocus?: boolean
 }
 
-/** Pinned to the bottom of the assistant panel. Enter sends, Shift+Enter adds a new line. */
-export function ChatComposer({ onSend, onStop, busy, disabled }: Props) {
+/** Pinned to the bottom of the home page. Enter sends, Shift+Enter adds a new line. */
+export function ChatComposer({ onSend, onStop, busy, disabled, autoFocus }: Props) {
   const [text, setText] = useState('')
   const canSend = !busy && !disabled && text.trim().length > 0
 
@@ -31,36 +33,35 @@ export function ChatComposer({ onSend, onStop, busy, disabled }: Props) {
   }
 
   return (
-    <div className={classes.composerBar}>
-      <div className={classes.composer}>
-        <Textarea
-          aria-label="Message Claude"
-          placeholder={disabled ? 'Claude is not configured' : 'Ask about your team'}
-          value={text}
-          onChange={(e) => setText(e.currentTarget.value)}
-          onKeyDown={onKeyDown}
-          autosize
-          minRows={1}
-          maxRows={6}
-          maxLength={MAX_LENGTH}
-          variant="unstyled"
-          size="sm"
-          disabled={disabled}
-          className={classes.input}
-        />
-        {busy ? (
-          <Tooltip label="Stop">
-            <ActionIcon size="md" variant="filled" color="gray" onClick={onStop} aria-label="Stop">
-              <IconPlayerStopFilled size={14} />
-            </ActionIcon>
-          </Tooltip>
-        ) : (
-          <ActionIcon size="md" variant="filled" color="accent" onClick={submit} disabled={!canSend} aria-label="Send">
-            <IconArrowUp size={16} stroke={1.5} />
+    <div className={classes.composer}>
+      <Textarea
+        id={CHAT_INPUT_ID}
+        autoFocus={autoFocus}
+        aria-label="Message Claude"
+        placeholder={disabled ? 'Claude is not configured' : 'Ask about your team'}
+        value={text}
+        onChange={(e) => setText(e.currentTarget.value)}
+        onKeyDown={onKeyDown}
+        autosize
+        minRows={1}
+        maxRows={6}
+        maxLength={MAX_LENGTH}
+        variant="unstyled"
+        size="sm"
+        disabled={disabled}
+        className={classes.input}
+      />
+      {busy ? (
+        <Tooltip label="Stop">
+          <ActionIcon size="md" variant="filled" color="gray" onClick={onStop} aria-label="Stop">
+            <IconPlayerStopFilled size={14} />
           </ActionIcon>
-        )}
+        </Tooltip>
+      ) : (
+        <ActionIcon size="md" variant="filled" color="accent" onClick={submit} disabled={!canSend} aria-label="Send">
+          <IconArrowUp size={16} stroke={1.5} />
+        </ActionIcon>
+      )}
       </div>
-      <div className={classes.hint}>Enter to send. Suggestions only: you make the moves in ESPN.</div>
-    </div>
   )
 }

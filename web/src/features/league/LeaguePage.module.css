@@ -1,14 +1,8 @@
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, rem(420px)), 1fr));
-  gap: var(--mantine-spacing-lg);
-  align-items: start;
-}
-
 .feed {
   list-style: none;
   margin: 0;
   padding: 0;
+  max-width: rem(720px);
 }
 
 .item {
@@ -20,9 +14,6 @@
   &:first-child {
     border-top: 0;
     padding-top: 0;
-  }
-  &:last-child {
-    padding-bottom: 0;
   }
 }
 

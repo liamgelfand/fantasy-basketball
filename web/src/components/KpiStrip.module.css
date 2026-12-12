@@ -1,19 +1,18 @@
-/* The 1px grid gap shows the strip's background as hairlines, however the cells wrap. */
+/* A single row of numbers split by hairlines; no box around it. */
 .strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(rem(150px), 1fr));
-  gap: 1px;
   margin: 0;
-  background: var(--fbb-border);
-  border: 1px solid var(--fbb-border);
-  border-radius: var(--mantine-radius-lg);
-  overflow: hidden;
+  border-top: 1px solid var(--fbb-border);
+  border-bottom: 1px solid var(--fbb-border);
 }
 
 .cell {
-  background: var(--fbb-surface);
-  padding: var(--mantine-spacing-lg);
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-lg);
   min-width: 0;
+  &:first-child {
+    padding-left: 0;
+  }
 }
 
 .label {
@@ -23,22 +22,20 @@
 }
 
 .value {
-  margin: rem(4px) 0 0;
-  font-size: rem(22px);
+  margin: rem(2px) 0 0;
+  font-size: rem(20px);
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .hero {
-  font-size: rem(30px);
-  line-height: 1.1;
+  font-size: rem(20px);
 }
 
 .sub {
-  margin-top: rem(4px);
+  margin-top: rem(2px);
   font-size: var(--mantine-font-size-xs);
   color: var(--mantine-color-dimmed);
 }

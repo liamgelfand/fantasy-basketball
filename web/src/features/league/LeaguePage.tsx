@@ -1,10 +1,11 @@
-import { Text } from '@mantine/core'
+import { SegmentedControl, Text } from '@mantine/core'
+import { useSearchParams } from 'react-router'
 import { useActivity, useStandings } from '../../api/queries'
 import type { Activity, Standing } from '../../api/types'
 import { DataTable, type Column } from '../../components/DataTable'
 import { PageHeader } from '../../components/PageHeader'
 import { QueryState } from '../../components/QueryState'
-import { Section } from '../../components/Section'
+import { ReportPanel } from '../report/ReportPage'
 import classes from './LeaguePage.module.css'
 
 const standingColumns: Column<Standing>[] = [
@@ -35,34 +36,58 @@ const standingColumns: Column<Standing>[] = [
   },
 ]
 
+const VIEWS = [
+  { value: 'standings', label: 'Standings' },
+  { value: 'activity', label: 'Activity' },
+  { value: 'report', label: 'Report' },
+]
+const SUBTITLES: Record<string, string> = {
+  standings: 'Where everyone sits',
+  activity: 'What the other managers just did',
+  report: 'Everything in one place, plus an AI-written game plan',
+}
+
+/** One section at a time: standings, recent activity, or the full report (`?view=`). */
 export function LeaguePage() {
+  const [params, setParams] = useSearchParams()
+  const requested = params.get('view')
+  const view = VIEWS.some((v) => v.value === requested) ? requested! : 'standings'
   const standings = useStandings()
   const activity = useActivity()
   return (
     <>
-      <PageHeader title="League" subtitle="Standings and what the other managers just did" />
-      <div className={classes.grid}>
-        <Section title="Standings" flush>
-          <QueryState query={standings}>
-            {(rows) => (
-              <DataTable
-                rows={rows}
-                columns={standingColumns}
-                rowKey={(t) => t.id}
-                initialSort={{ key: 'standing', desc: false }}
-                highlight={(t) => t.is_me}
-                minWidth={360}
-                emptyLabel="No standings yet."
-              />
-            )}
-          </QueryState>
-        </Section>
-        <Section title="Recent activity">
-          <QueryState query={activity} rows={5}>
-            {(rows) => <ActivityFeed rows={rows} />}
-          </QueryState>
-        </Section>
-      </div>
+      <PageHeader
+        title="League"
+        subtitle={SUBTITLES[view]}
+        right={
+          <SegmentedControl
+            value={view}
+            onChange={(v) => setParams(v === 'standings' ? {} : { view: v }, { replace: true })}
+            data={VIEWS}
+          />
+        }
+      />
+      {view === 'standings' && (
+        <QueryState query={standings}>
+          {(rows) => (
+            <DataTable
+              rows={rows}
+              columns={standingColumns}
+              rowKey={(t) => t.id}
+              initialSort={{ key: 'standing', desc: false }}
+              highlight={(t) => t.is_me}
+              minWidth={360}
+              emptyLabel="No standings yet."
+            />
+          )}
+        </QueryState>
+      )}
+      {view === 'activity' && (
+        <QueryState query={activity} rows={5}>
+          {(rows) => <ActivityFeed rows={rows} />}
+        </QueryState>
+      )}
+      {view === 'report' && <ReportPanel />}
     </>
   )
 }

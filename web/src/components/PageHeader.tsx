@@ -5,7 +5,7 @@ export function PageHeader({ title, subtitle, right }: { title: ReactNode; subti
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap', marginBottom: 24 }}>
       <div style={{ minWidth: 0 }}>
-        <Title order={1} fz={20} lh="28px">
+        <Title order={1} fz={18} lh="26px">
           {title}
         </Title>
         {subtitle && (
