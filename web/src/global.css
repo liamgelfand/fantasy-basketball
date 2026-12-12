@@ -18,10 +18,10 @@ body {
 
 body {
   font-size: 0.875rem;
-  line-height: 1.43;
+  line-height: 1.45;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  font-feature-settings: 'cv11' 1, 'ss03' 1;
+  font-feature-settings: 'tnum' 1;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -32,7 +32,7 @@ h3,
 h4,
 h5,
 h6 {
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
 }
 
 b,
@@ -51,6 +51,7 @@ th[align='right'] {
 :focus-visible {
   outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: 2px;
+  border-radius: var(--mantine-radius-sm);
 }
 
 a {
@@ -80,4 +81,29 @@ a {
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Overlays share the page background and are split from it by a hairline, not a shadow. */
+.mantine-Drawer-content,
+.mantine-Modal-content {
+  background: var(--mantine-color-body);
+  border-left: 1px solid var(--fbb-border);
+}
+.mantine-Modal-content {
+  border: 1px solid var(--fbb-border);
+}
+.mantine-Drawer-header {
+  background: var(--mantine-color-body);
+}
+.mantine-Popover-dropdown,
+.mantine-Menu-dropdown,
+.mantine-Select-dropdown,
+.mantine-MultiSelect-dropdown,
+.mantine-Combobox-dropdown {
+  background: var(--fbb-surface);
+}
+
+/* Controls that sit on the page use the one raised fill, never a darker or lighter one of their own. */
+.mantine-SegmentedControl-root {
+  background: var(--fbb-surface);
 }

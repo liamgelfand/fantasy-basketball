@@ -1,7 +1,7 @@
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--mantine-spacing-lg);
+  gap: var(--mantine-spacing-xl);
 }
 
 .filters {
@@ -15,7 +15,7 @@
 .split {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, rem(420px)), 1fr));
-  gap: var(--mantine-spacing-lg);
+  gap: var(--mantine-spacing-xl);
   align-items: start;
 }
 

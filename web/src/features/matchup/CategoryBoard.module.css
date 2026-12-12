@@ -1,5 +1,5 @@
 .table {
-  font-size: var(--mantine-font-size-sm);
+  font-size: var(--mantine-font-size-xs);
   font-variant-numeric: tabular-nums;
   & th {
     height: rem(32px);

@@ -3,6 +3,7 @@ import { Text } from '@mantine/core'
 import { useMemo } from 'react'
 import { useMeta, useRoster } from '../../api/queries'
 import type { PlayerRow, Roster } from '../../api/types'
+import { Disclosure } from '../../components/Disclosure'
 import { DataTable, type Column } from '../../components/DataTable'
 import { PageHeader } from '../../components/PageHeader'
 import { nameColumn, numberColumn, statColumns, valueColumn } from '../../components/playerColumns'
@@ -67,7 +68,7 @@ function RosterView({ roster, isPoints }: { roster: Roster; isPoints: boolean })
           </>
         }
       />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         <Section title="Players" meta={`${roster.players.length} on the roster`} flush>
           <DataTable
             rows={roster.players}
@@ -78,7 +79,7 @@ function RosterView({ roster, isPoints }: { roster: Roster; isPoints: boolean })
             emptyLabel="No players on this roster."
           />
         </Section>
-        <Section
+        <Disclosure
           title={isPoints ? 'Fantasy points per game' : 'Player value'}
           meta={isPoints ? 'Per-game production in your scoring' : 'Per-game z-score total vs every rostered player'}
         >
@@ -95,7 +96,7 @@ function RosterView({ roster, isPoints }: { roster: Roster; isPoints: boolean })
             valueFormatter={(v) => v.toFixed(1)}
             barProps={{ radius: 3 }}
           />
-        </Section>
+        </Disclosure>
       </div>
     </>
   )

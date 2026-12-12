@@ -4,7 +4,6 @@ import { useRef, useState } from 'react'
 import { api } from '../../api/endpoints'
 import { useMeta, useReport } from '../../api/queries'
 import { Markdown } from '../../components/Markdown'
-import { PageHeader } from '../../components/PageHeader'
 import { QueryState } from '../../components/QueryState'
 import { Section } from '../../components/Section'
 import { ICON } from '../../nav'
@@ -37,7 +36,8 @@ function savePlan(text: string) {
   }
 }
 
-export function ReportPage() {
+/** The full report plus an AI-written game plan: a section of the League page. */
+export function ReportPanel() {
   const report = useReport()
   const meta = useMeta()
   const { params } = useSettings()
@@ -71,22 +71,18 @@ export function ReportPage() {
 
   return (
     <div style={{ maxWidth: 880 }}>
-      <PageHeader
-        title="Report"
-        subtitle="Everything in one place, plus an AI-written game plan"
-        right={
-          <Button
-            leftSection={<IconSparkles {...ICON} />}
-            onClick={runPlan}
-            loading={plan.status === 'running'}
-            disabled={!meta.data?.chat_enabled}
-            title={meta.data?.chat_enabled ? 'Uses your Claude plan' : 'Log in to Claude Code to enable'}
-          >
-            Claude game plan
-          </Button>
-        }
-      />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
+        <Button
+          leftSection={<IconSparkles {...ICON} />}
+          onClick={runPlan}
+          loading={plan.status === 'running'}
+          disabled={!meta.data?.chat_enabled}
+          title={meta.data?.chat_enabled ? 'Uses your Claude plan' : 'Log in to Claude Code to enable'}
+        >
+          Claude game plan
+        </Button>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         {plan.status === 'running' && (
           <Section
             title="Building your game plan"

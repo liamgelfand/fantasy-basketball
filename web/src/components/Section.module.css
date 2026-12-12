@@ -1,7 +1,5 @@
+/* A section is a title row over its content, split from the next one by a hairline: no boxes. */
 .section {
-  background: var(--fbb-surface);
-  border: 1px solid var(--fbb-border);
-  border-radius: var(--mantine-radius-lg);
   min-width: 0;
 }
 
@@ -10,9 +8,7 @@
   align-items: baseline;
   gap: var(--mantine-spacing-sm);
   flex-wrap: wrap;
-  min-height: rem(44px);
-  padding: rem(12px) var(--mantine-spacing-lg);
-  border-bottom: 1px solid var(--fbb-border);
+  padding-bottom: var(--mantine-spacing-md);
 }
 
 .title {
@@ -20,7 +16,6 @@
   font-size: var(--mantine-font-size-md);
   font-weight: 600;
   line-height: 20px;
-  letter-spacing: -0.01em;
 }
 
 .meta {
@@ -37,8 +32,8 @@
   color: var(--mantine-color-dimmed);
 }
 
-.body {
-  padding: var(--mantine-spacing-lg);
+.flush {
+  border-top: 1px solid var(--fbb-border);
 }
 
 .row {
@@ -48,11 +43,7 @@
   border-top: 1px solid var(--fbb-border-subtle);
   font-size: var(--mantine-font-size-sm);
   &:first-child {
-    border-top: 0;
-    padding-top: 0;
-  }
-  &:last-child {
-    padding-bottom: 0;
+    border-top: 1px solid var(--fbb-border);
   }
 }
 
@@ -81,10 +72,5 @@
   .narrow {
     flex: none;
     padding-top: 0;
-  }
-  .header,
-  .body {
-    padding-left: var(--mantine-spacing-md);
-    padding-right: var(--mantine-spacing-md);
   }
 }

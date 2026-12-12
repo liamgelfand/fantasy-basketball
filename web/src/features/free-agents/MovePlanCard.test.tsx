@@ -31,9 +31,10 @@ function renderPlan() {
 describe('PlanView', () => {
   beforeEach(() => localStorage.clear())
 
-  it('is a numbered checklist in plan order', () => {
+  it('is a numbered checklist in plan order', async () => {
     renderPlan()
-    const items = screen.getAllByRole('listitem')
+    fireEvent.click(screen.getByRole('button', { name: /Add\/drop plan by day/ }))
+    const items = await screen.findAllByRole('listitem')
     expect(items).toHaveLength(2)
     expect(items[0]).toHaveTextContent('1.')
     expect(items[0]).toHaveTextContent('SF Today')

@@ -7,12 +7,12 @@ interface Props {
   meta?: ReactNode
   /** Controls or legend on the right of the header. */
   right?: ReactNode
-  /** No body padding: for tables that run edge to edge. */
+  /** A hairline above the content, for tables that run edge to edge. */
   flush?: boolean
   children: ReactNode
 }
 
-/** A flat bordered panel: a 14px/600 title row, a hairline, then the content. Dividers, never nested cards. */
+/** A 14px/600 title row over its content. Hairline dividers, never boxes or nested cards. */
 export function Section({ title, meta, right, flush, children }: Props) {
   return (
     <section className={classes.section}>
@@ -21,7 +21,7 @@ export function Section({ title, meta, right, flush, children }: Props) {
         {meta && <span className={classes.meta}>{meta}</span>}
         {right && <div className={classes.right}>{right}</div>}
       </header>
-      <div className={flush ? undefined : classes.body}>{children}</div>
+      <div className={flush ? classes.flush : undefined}>{children}</div>
     </section>
   )
 }

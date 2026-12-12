@@ -6,14 +6,14 @@ import type { MoveResult } from '../../api/types'
 import { Delta } from '../../components/Delta'
 import { DeltaBars } from '../../components/DeltaBars'
 import { KpiStrip, type Kpi } from '../../components/KpiStrip'
-import { PageHeader } from '../../components/PageHeader'
 import { Section } from '../../components/Section'
 import { longDate, pct, signed, signedPct } from '../../lib/format'
 import { ICON } from '../../nav'
 import classes from './SimulatorPage.module.css'
 import { moveVerdict } from './verdict'
 
-export function SimulatorPage() {
+/** Re-projects this matchup, lineup-aware, after the moves you pick. */
+export function SimulatorPanel() {
   const [add, setAdd] = useState<string[]>([])
   const [drop, setDrop] = useState<string[]>([])
   const freeAgents = useFreeAgents(null, true)
@@ -23,7 +23,6 @@ export function SimulatorPage() {
 
   return (
     <>
-      <PageHeader title="Move simulator" subtitle="Re-projects this matchup, lineup-aware, after the moves you pick" />
       <div className={classes.layout}>
         <Section title="Moves">
           <div className={classes.form}>

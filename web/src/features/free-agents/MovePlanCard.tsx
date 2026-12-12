@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useMovePlan } from '../../api/queries'
 import type { MovePlan, PlannedMove } from '../../api/types'
 import { QueryState } from '../../components/QueryState'
-import { Section } from '../../components/Section'
+import { Disclosure } from '../../components/Disclosure'
 import { longDate, pct, signed } from '../../lib/format'
 import { PlayerLink } from '../player/PlayerLink'
 import classes from './MovePlanCard.module.css'
@@ -52,7 +52,7 @@ export function PlanView({ plan, isPoints }: { plan: MovePlan; isPoints: boolean
   )
 
   return (
-    <Section title="Add/drop plan by day" right={summary}>
+    <Disclosure title="Add/drop plan by day" meta={summary}>
       {plan.moves.length === 0 ? (
         <Text size="sm" c="dimmed">
           No add/drop improves this matchup enough to recommend.
@@ -110,6 +110,6 @@ export function PlanView({ plan, isPoints }: { plan: MovePlan; isPoints: boolean
           {n}
         </Text>
       ))}
-    </Section>
+    </Disclosure>
   )
 }

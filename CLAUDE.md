@@ -13,6 +13,8 @@ Web client in `web/` (Node 20+): run `npm run typecheck && npm run lint && npm t
 - `fbb/desktop.py`: desktop shortcut target (`pythonw -m fbb desktop`): pywebview window over the API, single instance, rebuilds `web/dist` when stale. Logs to `.fbb/logs/`.
 - `fbb/api/`: FastAPI. Routes stay thin; Engine -> JSON mapping lives in `presenters.py`, the contract in `schemas.py`.
 - `web/`: React + TS (Mantine, TanStack Query). `src/api/types.ts` mirrors `schemas.py`: change both together.
+  Five destinations in a slim icon rail (Home = chat + matchup snapshot, Roster, Pickups, Trades, League); no top bar.
+  `python -m fbb build` rebuilds `web/dist` when sources are newer (what `Fantasy HQ.bat` runs).
 - `tests/fakes.py`: `FakeData` duck-types LeagueData; extend it when Engine needs new data. `tests/test_api.py` covers HTTP.
 
 ## Conventions

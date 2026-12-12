@@ -1,107 +1,71 @@
-/* The docked assistant: 400px column, 1px left border, slides in over 200ms. */
-.dock {
-  --dock-w: rem(400px);
-  flex-shrink: 0;
-  width: 0;
-  overflow: hidden;
-  border-left: 1px solid transparent;
-  background: var(--mantine-color-body);
-  transition: width 200ms var(--fbb-ease), border-color 200ms var(--fbb-ease);
-  &[data-open] {
-    width: var(--dock-w);
-    border-left-color: var(--fbb-border);
-  }
-}
-
-.dockInner {
+/* The assistant is the Home page: a ~720px column filling the height, composer pinned at the bottom. */
+.panel {
+  --col-w: rem(720px);
+  position: relative;
   display: flex;
   flex-direction: column;
-  width: var(--dock-w);
   height: 100%;
-  opacity: 0;
-  transform: translateX(16px);
-  transition: opacity 200ms var(--fbb-ease), transform 200ms var(--fbb-ease);
-  .dock[data-open] & {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Too narrow to sit beside the content: overlay it from the right instead. */
-@media (max-width: 75em) {
-  .dock {
-    position: absolute;
-    inset: 0 0 0 auto;
-    z-index: 50;
-    width: min(var(--dock-w), 100%);
-    transform: translateX(100%);
-    transition: transform 200ms var(--fbb-ease);
-    &[data-open] {
-      width: min(var(--dock-w), 100%);
-      transform: none;
-    }
-  }
-  .dockInner {
-    width: 100%;
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  gap: var(--mantine-spacing-xs);
-  flex-shrink: 0;
-  height: rem(40px);
-  padding: 0 var(--mantine-spacing-md) 0 var(--mantine-spacing-lg);
-  border-bottom: 1px solid var(--fbb-border);
-}
-
-.headerTitle {
-  display: flex;
-  align-items: baseline;
-  gap: var(--mantine-spacing-sm);
-  flex: 1;
+  min-height: 0;
   min-width: 0;
 }
 
-.title {
-  font-size: var(--mantine-font-size-sm);
-  font-weight: 600;
+.newChat {
+  position: absolute;
+  top: var(--mantine-spacing-lg);
+  right: var(--mantine-spacing-lg);
+  z-index: 2;
 }
 
-.model {
-  font-size: var(--mantine-font-size-xs);
-  color: var(--mantine-color-dimmed);
-  font-family: var(--mantine-font-family-monospace);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.newChat:disabled {
+  background: transparent;
+  border-color: transparent;
 }
 
 .messages {
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
 }
 
 .thread {
   display: flex;
   flex-direction: column;
-  gap: var(--mantine-spacing-lg);
-  padding: var(--mantine-spacing-lg);
+  gap: var(--mantine-spacing-xl);
+  width: 100%;
+  max-width: var(--col-w);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: var(--mantine-spacing-xl) var(--mantine-spacing-xl) var(--mantine-spacing-lg);
 }
 
 .empty {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--mantine-spacing-md);
+  align-items: center;
+  justify-content: center;
+  gap: var(--mantine-spacing-xs);
+  text-align: center;
+}
+
+.emptyTitle {
+  font-size: rem(18px);
+  font-weight: 600;
+}
+
+.bottom {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: var(--col-w);
+  margin: 0 auto;
+  padding: 0 var(--mantine-spacing-xl) var(--mantine-spacing-lg);
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: var(--mantine-spacing-sm);
+  margin-bottom: var(--mantine-spacing-md);
 }
 
 .chip {
@@ -111,10 +75,11 @@
   font-size: var(--mantine-font-size-xs);
   line-height: 1.5;
   text-align: left;
-  color: var(--mantine-color-text);
-  transition: background 120ms var(--fbb-ease), border-color 120ms var(--fbb-ease);
+  color: var(--mantine-color-dimmed);
+  transition: background 120ms var(--fbb-ease), color 120ms var(--fbb-ease);
   @mixin hover {
     background: var(--fbb-row-hover);
+    color: var(--mantine-color-text);
   }
   &:disabled {
     opacity: 0.5;
@@ -123,10 +88,12 @@
 }
 
 .userMessage {
+  align-self: flex-end;
+  max-width: 85%;
   padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
   border-radius: var(--mantine-radius-lg);
-  background: var(--fbb-selected);
-  font-size: var(--mantine-font-size-sm);
+  background: var(--fbb-surface);
+  font-size: var(--mantine-font-size-md);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -159,12 +126,6 @@
   border-left: 1px solid var(--fbb-border);
 }
 
-.composerBar {
-  flex-shrink: 0;
-  padding: var(--mantine-spacing-md) var(--mantine-spacing-lg) var(--mantine-spacing-md);
-  border-top: 1px solid var(--fbb-border);
-}
-
 .composer {
   display: flex;
   align-items: flex-end;
@@ -175,8 +136,7 @@
   background: var(--fbb-surface);
   transition: border-color 120ms var(--fbb-ease);
   &:focus-within {
-    outline: 2px solid var(--mantine-primary-color-filled);
-    outline-offset: 2px;
+    border-color: var(--mantine-primary-color-filled);
   }
 }
 
@@ -186,6 +146,7 @@
     padding-top: rem(4px);
     padding-bottom: rem(4px);
     min-height: rem(28px);
+    outline: none;
   }
 }
 
@@ -193,4 +154,9 @@
   margin-top: var(--mantine-spacing-sm);
   font-size: var(--mantine-font-size-xs);
   color: var(--mantine-color-dimmed);
+}
+
+.model {
+  font-family: var(--mantine-font-family-monospace);
+  opacity: 0.8;
 }

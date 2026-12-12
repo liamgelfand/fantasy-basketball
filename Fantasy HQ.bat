@@ -1,13 +1,8 @@
 @echo off
 rem Double-click to open Fantasy HQ in your browser.
+rem Rebuilds the web app first whenever web\src, web\public or the package files are newer than the last build.
 cd /d "%~dp0"
-if not exist "web\dist\index.html" (
-  echo Building the web app for the first time...
-  pushd web
-  call npm install || goto :error
-  call npm run build || goto :error
-  popd
-)
+".venv\Scripts\python.exe" -m fbb build || goto :error
 ".venv\Scripts\python.exe" -m fbb serve
 goto :eof
 

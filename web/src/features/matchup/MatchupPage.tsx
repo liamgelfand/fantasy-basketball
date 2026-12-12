@@ -1,4 +1,6 @@
-import { Alert } from '@mantine/core'
+import { Alert, Anchor } from '@mantine/core'
+import { IconArrowLeft } from '@tabler/icons-react'
+import { Link } from 'react-router'
 import { useMatchup, useMeta } from '../../api/queries'
 import type { LeagueMeta, Matchup } from '../../api/types'
 import { Delta } from '../../components/Delta'
@@ -6,6 +8,7 @@ import { KpiStrip, type Kpi } from '../../components/KpiStrip'
 import { PageHeader } from '../../components/PageHeader'
 import { QueryState } from '../../components/QueryState'
 import { longDate, pct, signed } from '../../lib/format'
+import { ICON } from '../../nav'
 import { CategoryBoard } from './CategoryBoard'
 import { LineupAlerts } from './LineupAlerts'
 import classes from './MatchupPage.module.css'
@@ -13,7 +16,7 @@ import { ScheduleGrid } from './ScheduleGrid'
 import { StartsChart } from './StartsChart'
 import { TodayPanel } from './TodayPanel'
 
-/** Home. The docked assistant beside it is rendered by AppLayout. */
+/** The full matchup, reached from the Home snapshot: KPIs, today, schedule and starts. */
 export function MatchupPage() {
   const meta = useMeta()
   const matchup = useMatchup()
@@ -24,11 +27,17 @@ export function MatchupPage() {
   )
 }
 
+const backHome = (
+  <Anchor component={Link} to="/" size="sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+    <IconArrowLeft {...ICON} /> Home
+  </Anchor>
+)
+
 function MatchupView({ meta, m }: { meta: LeagueMeta; m: Matchup }) {
   if (!m.opponent) {
     return (
       <>
-        <PageHeader title="Matchup" />
+        <PageHeader title="Matchup" right={backHome} />
         <Alert variant="light" title="No active matchup">
           Bye week or off-season. Check back when the next matchup starts.
         </Alert>
@@ -88,6 +97,7 @@ function MatchupView({ meta, m }: { meta: LeagueMeta; m: Matchup }) {
   return (
     <>
       <PageHeader
+        right={backHome}
         title={
           <>
             {meta.my_team.name} <span className={classes.vs}>vs</span> {m.opponent.name}

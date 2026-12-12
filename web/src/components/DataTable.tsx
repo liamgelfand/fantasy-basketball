@@ -64,7 +64,7 @@ export function DataTable<T>({
   }
 
   return (
-    <ScrollArea.Autosize mah={maxHeight} type="auto">
+    <ScrollArea.Autosize mah={maxHeight} type="auto" offsetScrollbars>
       <Table className={classes.table} miw={minWidth} stickyHeader>
         <Table.Thead>
           <Table.Tr>
