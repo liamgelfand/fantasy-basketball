@@ -10,7 +10,7 @@ from ..streaming import agent_events, sse
 
 
 def require_claude(request: Request) -> None:
-    if not request.app.state.chat_enabled:
+    if not request.app.state.chat.wait():  # instant once the startup login check has finished
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
                             "Install Claude Code and log in (run `claude`, then /login), then restart the server "
                             "to enable Claude.")

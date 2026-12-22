@@ -10,6 +10,7 @@ import time
 import uuid
 from collections import OrderedDict
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Protocol
@@ -35,9 +36,61 @@ class Snapshot:
 def build_engine(cfg: Config) -> Engine:
     from ..espn import LeagueData
 
-    engine = Engine(LeagueData(cfg))
-    _ = engine.free_agent_board  # score free agents up front so the first page load is fast
+    t0 = time.perf_counter()
+    data = LeagueData(cfg)
+    t1 = time.perf_counter()
+    log.info("Snapshot build: ESPN league data loaded in %.2fs", t1 - t0)
+    engine = Engine(data)
+    # Score free agents up front so the first page load is fast; the weekly-add counter (two more
+    # ESPN reads) loads alongside instead of after.
+    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="fbb-adds") as pool:
+        adds = pool.submit(lambda: (engine.weekly_adds, time.perf_counter() - t1))
+        _ = engine.free_agent_board
+        t2 = time.perf_counter()
+        log.info("Snapshot build: free agent board scored in %.2fs", t2 - t1)
+        try:
+            _, took = adds.result()
+            log.info("Snapshot build: weekly adds read in %.2fs (ran alongside the board)", took)
+        except Exception as e:  # the page reads weekly_adds again and reports the failure itself
+            log.warning("Snapshot build: weekly adds failed: %s", e)
+    log.info("Snapshot build: done in %.2fs", time.perf_counter() - t0)
     return engine
+
+
+class ChatStatus:
+    """Whether Claude chat is usable. `claude auth status` is slow, so it runs in a background thread
+    and the server answers immediately. Until it finishes, chat is reported as enabled (the UI shows it
+    as available); requests that actually need Claude wait for the verdict via `wait()`."""
+
+    def __init__(self, value: bool | None = None, check: Callable[[], bool] | None = None):
+        self._value = value
+        self._done = threading.Event()
+        if value is not None:
+            self._done.set()
+        elif check is not None:
+            threading.Thread(target=self._run, args=(check,), name="fbb-chat-check", daemon=True).start()
+        else:
+            self._value = False
+            self._done.set()
+
+    def _run(self, check: Callable[[], bool]) -> None:
+        t0 = time.perf_counter()
+        try:
+            self._value = bool(check())
+        except Exception:
+            log.exception("Claude login check failed")
+            self._value = False
+        log.info("Claude login check: %s in %.2fs", "ready" if self._value else "not ready", time.perf_counter() - t0)
+        self._done.set()
+
+    @property
+    def enabled(self) -> bool:
+        """Cheap read: the verdict once known, optimistic True while the check is running."""
+        return True if not self._done.is_set() else bool(self._value)
+
+    def wait(self, timeout: float = 30) -> bool:
+        self._done.wait(timeout)
+        return self.enabled
 
 
 class LeagueService:
@@ -45,32 +98,58 @@ class LeagueService:
 
     Builds are locked per key: a slow ESPN pull for one setting never blocks requests that are
     served from another setting's cached snapshot, and concurrent first loads share one pull.
+    Once a snapshot is older than `ttl` it is still served while a background rebuild runs
+    (stale-while-revalidate), until it is older than `max_stale_factor * ttl`; `refresh()` drops
+    everything so the next request waits for fresh data.
     """
 
     def __init__(self, base: Config, factory: Callable[[Config], Engine] = build_engine, ttl: float = 600,
-                 clock: Callable[[], float] = time.monotonic):
+                 clock: Callable[[], float] = time.monotonic, max_stale_factor: float = 6):
         self.base = base
         self._factory = factory
         self._ttl = ttl
+        self._max_age = ttl * max_stale_factor
         self._clock = clock
         self._cache: dict[SnapshotKey, tuple[float, Snapshot]] = {}
         self._key_locks: dict[SnapshotKey, threading.Lock] = {}
-        self._lock = threading.Lock()  # guards the two dicts above, never held during a build
+        self._revalidating: set[SnapshotKey] = set()
+        self._lock = threading.Lock()  # guards the dicts above, never held during a build
 
-    def _fresh(self, key: SnapshotKey) -> Snapshot | None:
+    def _key(self, window: str | None, punts: frozenset[str] | None) -> SnapshotKey:
+        return (window or self.base.stat_window, self.base.punt_categories if punts is None else punts)
+
+    def _lookup(self, key: SnapshotKey) -> tuple[Snapshot | None, bool]:
+        """(cached snapshot if usable, whether it is fresh). Call with `_lock` held."""
         hit = self._cache.get(key)
-        return hit[1] if hit and self._clock() - hit[0] < self._ttl else None
+        if not hit:
+            return None, False
+        age = self._clock() - hit[0]
+        return (hit[1], age < self._ttl) if age < self._max_age else (None, False)
 
     def snapshot(self, window: str | None = None, punts: frozenset[str] | None = None) -> Snapshot:
-        key = (window or self.base.stat_window, self.base.punt_categories if punts is None else punts)
+        key = self._key(window, punts)
         with self._lock:
-            if snap := self._fresh(key):
+            snap, fresh = self._lookup(key)
+            if snap and fresh:
                 return snap
-            key_lock = self._key_locks.setdefault(key, threading.Lock())
+            if snap:
+                start = key not in self._revalidating
+                self._revalidating.add(key)
+            else:
+                start = False
+        if snap:
+            if start:
+                threading.Thread(target=self._revalidate, args=(key,), name="fbb-revalidate", daemon=True).start()
+            return snap
+        return self._build(key)
 
+    def _build(self, key: SnapshotKey, force: bool = False) -> Snapshot:
+        with self._lock:
+            key_lock = self._key_locks.setdefault(key, threading.Lock())
         with key_lock:
             with self._lock:
-                if snap := self._fresh(key):  # another request finished the build while we waited
+                snap, fresh = self._lookup(key)
+                if snap and fresh and not force:  # another request finished the build while we waited
                     return snap
             cfg = replace(self.base, stat_window=key[0], punt_categories=key[1])
             try:
@@ -82,9 +161,31 @@ class LeagueService:
                 raise UpstreamError(f"Couldn't load your league from ESPN: {type(e).__name__}: {e}") from e
             with self._lock:
                 now = self._clock()
-                self._cache = {k: v for k, v in self._cache.items() if now - v[0] < self._ttl}  # drop expired
+                self._cache = {k: v for k, v in self._cache.items() if now - v[0] < self._max_age}  # drop expired
                 self._cache[key] = (now, snap)
             return snap
+
+    def _revalidate(self, key: SnapshotKey) -> None:
+        try:
+            log.info("Snapshot is stale; refreshing in the background")
+            self._build(key, force=True)
+        except UpstreamError as e:
+            log.warning("Background refresh failed; still serving the stale snapshot: %s", e)
+        finally:
+            with self._lock:
+                self._revalidating.discard(key)
+
+    def warm(self) -> threading.Thread:
+        """Build the default snapshot in a background thread (errors are logged, not raised)."""
+        def run() -> None:
+            try:
+                self.snapshot()
+            except UpstreamError as e:
+                log.warning("Startup warm-up failed: %s", e)
+
+        t = threading.Thread(target=run, name="fbb-warm", daemon=True)
+        t.start()
+        return t
 
     def refresh(self) -> None:
         with self._lock:

@@ -16,7 +16,7 @@ router = APIRouter(tags=["league"])
 
 @router.get("/meta", response_model=schemas.LeagueMeta)
 def meta(snap: SnapshotDep, request: Request):
-    return presenters.league_meta(snap.engine, snap.loaded_at, request.app.state.chat_enabled)
+    return presenters.league_meta(snap.engine, snap.loaded_at, request.app.state.chat.enabled)
 
 
 @router.post("/refresh", status_code=status.HTTP_204_NO_CONTENT)
