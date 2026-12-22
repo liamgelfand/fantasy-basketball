@@ -141,3 +141,94 @@ def test_explicit_refresh_and_very_old_snapshots_rebuild_synchronously():
     clock.now = 100 * 6 + 1  # beyond the stale limit
     assert service.snapshot() is not second
     assert len(builds) == 3
+
+
+# ---------------------------------------------------------------- background free agent board
+
+def _patch_espn(monkeypatch, make_data):
+    import fbb.espn as espn
+
+    monkeypatch.setattr(espn, "LeagueData", lambda cfg: make_data(cfg))
+
+
+class SlowBoardData(FakeData):
+    def __init__(self, gate, fail_first=False):
+        super().__init__()
+        self.gate, self.fail_first, self.calls = gate, fail_first, 0
+
+    def free_agents(self, *args, **kwargs):
+        if args or kwargs:  # position pulls are not the board
+            return super().free_agents(*args, **kwargs)
+        self.calls += 1  # board pulls and the valuer's pool both land here
+        self.gate.wait(5)
+        if self.fail_first and self.calls == 1:
+            raise RuntimeError("espn down")
+        return super().free_agents(*args, **kwargs)
+
+
+def test_build_engine_returns_before_board_is_scored(monkeypatch):
+    from fbb.api.services import build_engine
+
+    gate, made = threading.Event(), []
+    _patch_espn(monkeypatch, lambda cfg: made.append(SlowBoardData(gate)) or made[0])
+    engine = build_engine(FakeData().cfg)  # returns while free_agents() is still blocked
+    assert engine._board is None
+    gate.set()
+    assert wait_for(lambda: engine._board is not None)
+
+
+def test_board_request_during_background_scoring_shares_one_result(monkeypatch):
+    from fbb.api.services import build_engine
+
+    gate, made = threading.Event(), []
+    _patch_espn(monkeypatch, lambda cfg: made.append(SlowBoardData(gate)) or made[0])
+    engine = build_engine(FakeData().cfg)
+    scored = []
+    real = engine.score_free_agent
+    engine.score_free_agent = lambda fa: scored.append(fa) or real(fa)
+    assert wait_for(lambda: made[0].calls >= 1)  # background scorer is in flight
+    results = []
+    reqs = [threading.Thread(target=lambda: results.append(engine.free_agent_board)) for _ in range(3)]
+    for r in reqs:
+        r.start()
+    time.sleep(0.1)
+    assert results == []  # waiting, not computing their own
+    gate.set()
+    for r in reqs:
+        r.join(5)
+    assert len(results) == 3 and all(r is results[0] for r in results)
+    assert len(scored) == len(results[0])  # each free agent scored exactly once
+
+
+def test_board_failure_reaches_caller_and_retry_works(monkeypatch):
+    import pytest
+
+    from fbb.api.services import build_engine
+
+    gate, made = threading.Event(), []
+    gate.set()
+    _patch_espn(monkeypatch, lambda cfg: made.append(SlowBoardData(gate, fail_first=True)) or made[0])
+    engine = build_engine(FakeData().cfg)
+    assert wait_for(lambda: made[0].calls >= 1)
+    assert wait_for(lambda: not engine._board_lock.locked())  # background attempt finished (and failed)
+    assert engine._board is None
+    board = engine.free_agent_board  # retry succeeds
+    assert board and engine.free_agent_board is board
+
+    # a failure raised straight to a caller
+    bad = Engine(SlowBoardData(gate, fail_first=True))
+    with pytest.raises(RuntimeError, match="espn down"):
+        _ = bad.free_agent_board
+    assert bad.free_agent_board
+
+
+def test_pickups_route_returns_503_when_board_fails():
+    class Broken(FakeData):
+        def free_agents(self, *args, **kwargs):
+            raise RuntimeError("espn down")
+
+    service = LeagueService(FakeData().cfg, factory=lambda cfg: Engine(Broken()))
+    client = TestClient(create_app(service, ChatSessions(EchoAgent), web_dist=None, allowed_hosts=["testserver"],
+                                   warm=False))
+    r = client.get("/api/free-agents")
+    assert r.status_code == 503 and "espn down" in r.text

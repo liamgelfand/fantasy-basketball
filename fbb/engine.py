@@ -1,6 +1,7 @@
 """Ties the ESPN snapshot to the analysis. Report and agent both call into this."""
 from __future__ import annotations
 
+import threading
 from dataclasses import asdict
 from functools import cached_property
 
@@ -85,6 +86,8 @@ class Engine:
     def __init__(self, data: LeagueData):
         self.data = data
         self.cfg = data.cfg
+        self._board: list[dict] | None = None
+        self._board_lock = threading.Lock()
         self._position_boards: dict[tuple[str, int], list[dict]] = {}
         self._horizon_cache: dict[tuple[str, int], float] = {}
 
@@ -355,11 +358,19 @@ class Engine:
             "add_sp": self.first_game_day(fa),
         }
 
-    @cached_property
+    @property
     def free_agent_board(self) -> list[dict]:
-        """Every cached free agent that could play this season, scored."""
-        return [self.score_free_agent(fa) for fa in self.data.free_agents()
-                if fa.availability(None) > 0 or fa.expected_return]
+        """Every cached free agent that could play this season, scored.
+
+        Thread-safe: concurrent callers (the startup background scorer, a Pickups request, the agent)
+        wait on one computation and share its result. A failure is raised to every caller waiting on
+        it and is not cached, so a later call retries.
+        """
+        with self._board_lock:
+            if self._board is None:
+                self._board = [self.score_free_agent(fa) for fa in self.data.free_agents()
+                               if fa.availability(None) > 0 or fa.expected_return]
+            return self._board
 
     def free_agents_at(self, position: str, size: int = 40) -> list[dict]:
         """Score a fresh pull of free agents at one position (beyond the cached top-N pool).
