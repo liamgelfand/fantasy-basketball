@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from ..config import ROOT, load_config
 from .routes import assistant, league, moves, players
-from .services import ChatSessions, ChatStore, LeagueService, UpstreamError, default_agent_factory
+from .services import ChatSessions, ChatStatus, ChatStore, LeagueService, UpstreamError, default_agent_factory
 
 WEB_DIST = ROOT / "web" / "dist"
 CHAT_DIR = ROOT / ".fbb" / "chats"
@@ -28,15 +28,22 @@ def allowed_hosts_from_env() -> list[str]:
 
 def create_app(league_service: LeagueService | None = None, chats: ChatSessions | None = None,
                chat_enabled: bool | None = None, web_dist: Path | None = WEB_DIST,
-               allowed_hosts: list[str] | None = None) -> FastAPI:
+               allowed_hosts: list[str] | None = None, warm: bool | None = None) -> FastAPI:
+    """`warm` starts loading the default league snapshot in the background; by default only when
+    the app builds its own LeagueService (i.e. a real server, not a test double)."""
     app = FastAPI(title="Fantasy HQ", version="1.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
+    if warm is None:
+        warm = league_service is None
     app.state.league = league_service or LeagueService(load_config())
     app.state.chats = chats or ChatSessions(default_agent_factory, ChatStore(CHAT_DIR))
     if chat_enabled is None:
         from ..agent import subscription_ready
 
-        chat_enabled = subscription_ready()
-    app.state.chat_enabled = chat_enabled
+        app.state.chat = ChatStatus(check=subscription_ready)  # slow subprocess: don't block startup
+    else:
+        app.state.chat = ChatStatus(chat_enabled)
+    if warm:
+        app.state.league.warm()
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts or allowed_hosts_from_env())
 
     @app.exception_handler(UpstreamError)
