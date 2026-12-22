@@ -10,7 +10,6 @@ import time
 import uuid
 from collections import OrderedDict
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Protocol
@@ -41,20 +40,31 @@ def build_engine(cfg: Config) -> Engine:
     t1 = time.perf_counter()
     log.info("Snapshot build: ESPN league data loaded in %.2fs", t1 - t0)
     engine = Engine(data)
-    # Score free agents up front so the first page load is fast; the weekly-add counter (two more
-    # ESPN reads) loads alongside instead of after.
-    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="fbb-adds") as pool:
-        adds = pool.submit(lambda: (engine.weekly_adds, time.perf_counter() - t1))
-        _ = engine.free_agent_board
-        t2 = time.perf_counter()
-        log.info("Snapshot build: free agent board scored in %.2fs", t2 - t1)
+    log.info("Snapshot build: league data ready in %.2fs; scoring free agents in the background", t1 - t0)
+    _prefetch(engine, t1)
+    return engine
+
+
+def _prefetch(engine: Engine, t1: float) -> None:
+    """Warm the free agent board and the weekly-add counter off the request path. Only Pickups and the
+    agent's free-agent tools need the board; they wait on the engine's lock if it isn't done. Failures
+    are logged here and raised again to whoever asks for the value (nothing is cached on error)."""
+    def board() -> None:
         try:
-            _, took = adds.result()
-            log.info("Snapshot build: weekly adds read in %.2fs (ran alongside the board)", took)
+            _ = engine.free_agent_board
+            log.info("Snapshot build: free agent board scored in %.2fs (background)", time.perf_counter() - t1)
+        except BaseException as e:  # SystemExit from the ESPN layer must not escape the thread silently either
+            log.warning("Snapshot build: free agent board failed (a later request retries): %s: %s", type(e).__name__, e)
+
+    def adds() -> None:
+        try:
+            _ = engine.weekly_adds
+            log.info("Snapshot build: weekly adds read in %.2fs (background)", time.perf_counter() - t1)
         except Exception as e:  # the page reads weekly_adds again and reports the failure itself
             log.warning("Snapshot build: weekly adds failed: %s", e)
-    log.info("Snapshot build: done in %.2fs", time.perf_counter() - t0)
-    return engine
+
+    for fn, name in ((board, "fbb-board"), (adds, "fbb-adds")):
+        threading.Thread(target=fn, name=name, daemon=True).start()
 
 
 class ChatStatus:

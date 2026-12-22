@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, status
 
 from .. import presenters, schemas
 from ..deps import EngineDep
+from ..services import UpstreamError
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["players"])
@@ -21,7 +22,13 @@ def roster(engine: EngineDep):
 
 @router.get("/free-agents", response_model=schemas.FreeAgentBoard)
 def free_agents(engine: EngineDep, position: Position | None = None, include_injured: bool = False):
-    return presenters.free_agents(engine, position, include_injured)
+    try:
+        return presenters.free_agents(engine, position, include_injured)
+    except SystemExit as e:  # the ESPN layer exits with a readable message
+        raise UpstreamError(str(e)) from None
+    except Exception as e:  # the board may have failed in the background; asking again retries it
+        log.exception("Free agent board failed")
+        raise UpstreamError(f"Couldn't load free agents from ESPN: {type(e).__name__}: {e}") from e
 
 
 @router.get("/teams/{team_id}/roster", response_model=schemas.TeamRoster)
