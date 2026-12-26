@@ -65,8 +65,6 @@ Claude on the server too, so an abandoned question doesn't keep spending tokens.
 The server only answers on `localhost`. To use it from your phone, run
 `python -m fbb serve --host 0.0.0.0` (there is no login unless you set `APP_PASSWORD`, so only do this on a network you trust).
 
-To host it publicly (Docker, HTTPS, password login), see [docs/DEPLOY.md](docs/DEPLOY.md).
-
 ### Architecture
 
 ```
