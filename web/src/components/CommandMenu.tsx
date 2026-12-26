@@ -2,6 +2,7 @@ import { Modal, Text, UnstyledButton } from '@mantine/core'
 import { IconMessage, IconRefresh, IconSearch, IconSettings, IconSun } from '@tabler/icons-react'
 import { useMemo, useState, type ComponentType, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { useIsMobile } from '../lib/useIsMobile'
 import { ICON, NAV } from '../nav'
 import classes from './CommandMenu.module.css'
 
@@ -26,6 +27,7 @@ interface Props {
 /** Cmd/Ctrl+K: jump to a page or run a common action. */
 export function CommandMenu({ opened, onClose, onToggleTheme, onRefresh, onSettings, onAssistant }: Props) {
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
 
@@ -78,6 +80,7 @@ export function CommandMenu({ opened, onClose, onToggleTheme, onRefresh, onSetti
       padding={0}
       size={520}
       yOffset="14vh"
+      fullScreen={isMobile}
       transitionProps={{ transition: 'fade', duration: 120 }}
       aria-label="Command menu"
     >

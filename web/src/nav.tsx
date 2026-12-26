@@ -20,3 +20,8 @@ export const NAV: NavItem[] = [
 /** Icons are always 16px at stroke 1.5, in the muted text color. */
 export const ICON = { size: 16, stroke: 1.5 } as const
 export const ICON_LG = { size: 18, stroke: 1.5 } as const
+
+export const isNavActive = (item: NavItem, pathname: string) =>
+  item.path === '/'
+    ? pathname === '/' || !!item.also?.some((p) => pathname.startsWith(p))
+    : pathname.startsWith(item.path)
