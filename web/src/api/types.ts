@@ -1,5 +1,14 @@
 // Mirrors fbb/api/schemas.py. Keep the two in sync when the API contract changes.
 
+export interface AuthStatus {
+  required: boolean
+  authenticated: boolean
+}
+
+export interface LoginRequest {
+  password: string
+}
+
 export interface TeamRef {
   id: number
   name: string

@@ -9,7 +9,9 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from ..config import ROOT, load_config
+from ..config import ROOT, load_app_password, load_config
+from .auth import authenticator_from_env, require_login
+from .auth import router as auth_router
 from .routes import assistant, league, moves, players
 from .services import ChatSessions, ChatStatus, ChatStore, LeagueService, UpstreamError, default_agent_factory
 
@@ -28,9 +30,11 @@ def allowed_hosts_from_env() -> list[str]:
 
 def create_app(league_service: LeagueService | None = None, chats: ChatSessions | None = None,
                chat_enabled: bool | None = None, web_dist: Path | None = WEB_DIST,
-               allowed_hosts: list[str] | None = None, warm: bool | None = None) -> FastAPI:
+               allowed_hosts: list[str] | None = None, warm: bool | None = None,
+               app_password: str | None = None) -> FastAPI:
     """`warm` starts loading the default league snapshot in the background; by default only when
-    the app builds its own LeagueService (i.e. a real server, not a test double)."""
+    the app builds its own LeagueService (i.e. a real server, not a test double). `app_password`
+    (default: APP_PASSWORD) turns on the login gate for /api."""
     app = FastAPI(title="Fantasy HQ", version="1.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
     if warm is None:
         warm = league_service is None
@@ -44,12 +48,15 @@ def create_app(league_service: LeagueService | None = None, chats: ChatSessions 
         app.state.chat = ChatStatus(chat_enabled)
     if warm:
         app.state.league.warm()
+    app.state.auth = authenticator_from_env(app_password or load_app_password())
+    app.middleware("http")(require_login)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts or allowed_hosts_from_env())
 
     @app.exception_handler(UpstreamError)
     def upstream_error(_request: Request, exc: UpstreamError) -> JSONResponse:
         return JSONResponse(status_code=503, content={"detail": str(exc)})
 
+    app.include_router(auth_router, prefix="/api")
     for module in (league, players, moves, assistant):
         app.include_router(module.router, prefix="/api")
 

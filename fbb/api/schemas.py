@@ -9,6 +9,15 @@ from pydantic import BaseModel, Field
 from ..notes import MAX_NOTES_CHARS
 
 
+class AuthStatus(BaseModel):
+    required: bool
+    authenticated: bool
+
+
+class LoginRequest(BaseModel):
+    password: str = Field(max_length=1000)
+
+
 class TeamRef(BaseModel):
     id: int
     name: str

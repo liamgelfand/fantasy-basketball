@@ -30,6 +30,11 @@ def _opt_str(name: str) -> str | None:
     return value or None
 
 
+def load_app_password() -> str | None:
+    """Shared password for the web login; None leaves the API open (local use)."""
+    return _opt_str("APP_PASSWORD")
+
+
 @dataclass(frozen=True)
 class Config:
     league_id: int
