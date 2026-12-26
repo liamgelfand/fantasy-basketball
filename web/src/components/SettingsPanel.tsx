@@ -1,5 +1,6 @@
-import { MultiSelect, Select, Stack } from '@mantine/core'
+import { Button, MultiSelect, Select, Stack } from '@mantine/core'
 import type { LeagueMeta } from '../api/types'
+import { useAuth } from '../features/auth/useAuth'
 import { useSettings } from '../state/useSettings'
 import { LeagueNotes } from './LeagueNotes'
 
@@ -15,6 +16,7 @@ const WINDOW_LABELS: Record<string, string> = {
 
 export function SettingsPanel({ meta }: { meta: LeagueMeta }) {
   const { setWindow, setPunts } = useSettings()
+  const { logout } = useAuth()
   return (
     <Stack gap="sm">
       <Select
@@ -39,6 +41,11 @@ export function SettingsPanel({ meta }: { meta: LeagueMeta }) {
         />
       )}
       <LeagueNotes />
+      {logout && (
+        <Button size="xs" variant="default" onClick={logout}>
+          Sign out
+        </Button>
+      )}
     </Stack>
   )
 }

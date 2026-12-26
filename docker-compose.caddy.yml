@@ -1,0 +1,24 @@
+# Adds HTTPS (Caddy + Let's Encrypt) in front of the app. Usage and setup: docs/DEPLOY.md
+#   docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d
+services:
+  fbb:
+    environment:
+      FBB_TRUST_PROXY: "1"   # the app is only reachable through Caddy, so its X-Forwarded-* headers are real
+
+  caddy:
+    image: caddy:2
+    env_file: .env   # DOMAIN=yourname.duckdns.org
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - fbb
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:

@@ -33,6 +33,9 @@ export function snapshotQuery({ window, punts }: SnapshotParams): Query {
   return { window, punt: punts === null ? null : punts.length ? punts : [''] }
 }
 
+/** Fired when a request is refused for lack of a login, so the app can show the login screen. */
+export const UNAUTHORIZED_EVENT = 'fbb:unauthorized'
+
 async function errorFrom(res: Response): Promise<ApiError> {
   let message = `${res.status} ${res.statusText}`
   try {
@@ -42,6 +45,7 @@ async function errorFrom(res: Response): Promise<ApiError> {
   } catch {
     /* non-JSON error body: keep the status line */
   }
+  if (res.status === 401 && !res.url.endsWith('/api/login')) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
   return new ApiError(res.status, message)
 }
 

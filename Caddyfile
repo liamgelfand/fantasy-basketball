@@ -1,0 +1,7 @@
+# {$DOMAIN} comes from .env (e.g. myleague.duckdns.org). Caddy gets and renews the certificate itself.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy fbb:8000 {
+		flush_interval -1   # don't buffer the chat's streamed (SSE) answers
+	}
+}

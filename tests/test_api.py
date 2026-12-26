@@ -399,3 +399,86 @@ def test_closing_the_stream_cancels_the_agent():
         first = next(res.iter_lines())
         assert first == "event: tool"
     assert stopped.wait(3), "agent kept running after the client went away"
+
+
+# ---------------------------------------------------------------- auth gate
+
+def gated_client(password="hunter2", **kwargs):
+    service = LeagueService(FakeData().cfg, factory=lambda cfg: Engine(FakeData()))
+    app = create_app(service, ChatSessions(EchoAgent), chat_enabled=True, web_dist=kwargs.pop("web_dist", None),
+                     allowed_hosts=["testserver"], app_password=password)
+    app.state.auth.failure_delay = 0
+    return TestClient(app, **kwargs)
+
+
+def test_no_password_leaves_api_open(client):
+    assert client.get("/api/auth").json() == {"required": False, "authenticated": True}
+    assert client.get("/api/meta").status_code == 200
+    assert client.post("/api/login", json={"password": "anything"}).status_code == 204
+
+
+def test_gate_rejects_unauthenticated_api_calls():
+    c = gated_client()
+    assert c.get("/api/meta").status_code == 401
+    assert c.get("/api/roster").status_code == 401
+    assert c.post("/api/assistant/sessions").status_code == 401
+    assert c.post("/api/assistant/sessions/x/messages", json={"text": "hi"}).status_code == 401
+    assert c.get("/api/auth").json() == {"required": True, "authenticated": False}
+
+
+def test_login_failure_and_success_set_cookie():
+    c = gated_client()
+    bad = c.post("/api/login", json={"password": "nope"})
+    assert bad.status_code == 401 and "set-cookie" not in bad.headers
+    ok = c.post("/api/login", json={"password": "hunter2"})
+    assert ok.status_code == 204
+    cookie = ok.headers["set-cookie"].lower()
+    assert "httponly" in cookie and "samesite=lax" in cookie and "secure" not in cookie
+    assert f"max-age={90 * 24 * 3600}" in cookie
+    assert c.get("/api/meta").status_code == 200  # the client keeps the cookie
+    assert c.get("/api/auth").json() == {"required": True, "authenticated": True}
+    sid = c.post("/api/assistant/sessions").json()["id"]
+    with c.stream("POST", f"/api/assistant/sessions/{sid}/messages", json={"text": "hi"}) as r:
+        assert r.status_code == 200
+
+
+def test_tampered_or_foreign_cookie_rejected():
+    c = gated_client()
+    c.post("/api/login", json={"password": "hunter2"})
+    token = c.cookies["fbb_session"]
+    c.cookies.clear()
+    c.cookies.set("fbb_session", token[:-1] + ("0" if token[-1] != "0" else "1"))
+    assert c.get("/api/meta").status_code == 401
+    other = gated_client(password="different")
+    other.post("/api/login", json={"password": "different"})
+    c.cookies.clear()
+    c.cookies.set("fbb_session", other.cookies["fbb_session"])
+    assert c.get("/api/meta").status_code == 401
+
+
+def test_logout_clears_session():
+    c = gated_client()
+    c.post("/api/login", json={"password": "hunter2"})
+    assert c.post("/api/logout").status_code == 204
+    assert c.get("/api/meta").status_code == 401
+
+
+def test_cookie_is_secure_over_https():
+    c = gated_client(base_url="https://testserver")
+    ok = c.post("/api/login", json={"password": "hunter2"})
+    assert "secure" in ok.headers["set-cookie"].lower()
+
+
+def test_repeated_failures_lock_out_the_ip():
+    c = gated_client()
+    for _ in range(5):
+        assert c.post("/api/login", json={"password": "bad"}).status_code == 401
+    assert c.post("/api/login", json={"password": "hunter2"}).status_code == 429
+
+
+def test_web_shell_loads_so_login_screen_can_render(tmp_path):
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<html>app</html>")
+    c = gated_client(web_dist=tmp_path)
+    assert c.get("/").status_code == 200
+    assert c.get("/api/nope").status_code == 401

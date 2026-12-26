@@ -1,0 +1,12 @@
+services:
+  fbb:
+    build: .
+    env_file: .env
+    volumes:
+      - fbb-data:/app/.fbb   # chats, league notes, agent transcripts
+    ports:
+      - "127.0.0.1:8000:8000"   # local only; docker-compose.caddy.yml adds public HTTPS in front
+    restart: unless-stopped
+
+volumes:
+  fbb-data:

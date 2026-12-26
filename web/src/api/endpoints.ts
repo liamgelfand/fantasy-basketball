@@ -2,6 +2,7 @@ import { buildUrl, request, snapshotQuery, streamEvents, type SnapshotParams } f
 import type {
   Activity,
   AssistantEvent,
+  AuthStatus,
   FreeAgentBoard,
   LeagueMeta,
   LeagueNotes,
@@ -23,6 +24,9 @@ const post = <T>(path: string, s: SnapshotParams, body?: unknown) =>
   request<T>('POST', buildUrl(path, snapshotQuery(s)), body)
 
 export const api = {
+  authStatus: (signal?: AbortSignal) => request<AuthStatus>('GET', '/api/auth', undefined, signal),
+  login: (password: string) => request<void>('POST', '/api/login', { password }),
+  logout: () => request<void>('POST', '/api/logout'),
   meta: (s: SnapshotParams, signal?: AbortSignal) => get<LeagueMeta>('/meta', s, {}, signal),
   matchup: (s: SnapshotParams, signal?: AbortSignal) => get<Matchup>('/matchup', s, {}, signal),
   roster: (s: SnapshotParams, signal?: AbortSignal) => get<Roster>('/roster', s, {}, signal),
