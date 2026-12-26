@@ -160,3 +160,16 @@
   font-family: var(--mantine-font-family-monospace);
   opacity: 0.8;
 }
+
+@media (max-width: 47.99em) {
+  .thread {
+    padding: var(--mantine-spacing-lg) var(--mantine-spacing-md);
+  }
+  .bottom {
+    padding: 0 var(--mantine-spacing-md) var(--mantine-spacing-md);
+  }
+  .newChat {
+    top: var(--mantine-spacing-xs);
+    right: var(--mantine-spacing-md);
+  }
+}

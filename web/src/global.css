@@ -107,3 +107,42 @@ a {
 .mantine-SegmentedControl-root {
   background: var(--fbb-surface);
 }
+
+/* Phones (below Mantine's sm): no iOS input zoom (16px minimum), 44px tap targets, full-screen overlays,
+   and top / bottom insets respected inside overlays. */
+@media (max-width: 47.99em) {
+  input,
+  textarea,
+  select,
+  .mantine-Input-input,
+  .mantine-InputWrapper-root input {
+    font-size: 16px !important;
+  }
+
+  .mantine-Input-input,
+  .mantine-Select-input,
+  .mantine-MultiSelect-input,
+  .mantine-TagsInput-input {
+    min-height: 44px;
+  }
+
+  .mantine-ActionIcon-root,
+  .mantine-Button-root,
+  .mantine-SegmentedControl-label,
+  .mantine-Tabs-tab {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .mantine-Drawer-root {
+    --drawer-size: 100% !important;
+  }
+  .mantine-Drawer-header,
+  .mantine-Modal-header {
+    padding-top: calc(env(safe-area-inset-top) + var(--mantine-spacing-xs));
+  }
+  .mantine-Drawer-body,
+  .mantine-Modal-body {
+    padding-bottom: calc(env(safe-area-inset-bottom) + var(--mantine-spacing-md));
+  }
+}

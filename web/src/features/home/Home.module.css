@@ -139,3 +139,39 @@
     text-decoration: underline;
   }
 }
+
+/* Phones: stacked snapshot, or the assistant as a full-height view with a back row. */
+.mobileHome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xl);
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--mantine-spacing-lg) var(--mantine-spacing-md);
+}
+
+.mobileChat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.mobileChatHead {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  border-bottom: 1px solid var(--fbb-border);
+  font-weight: 600;
+}
+
+.mobileChatBody {
+  flex: 1;
+  min-height: 0;
+}
+
+.mobileBack {
+  width: rem(44px);
+  height: rem(44px);
+}

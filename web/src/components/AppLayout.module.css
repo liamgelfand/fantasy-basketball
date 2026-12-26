@@ -81,8 +81,38 @@
   margin: 0;
 }
 
-@media (max-width: 40em) {
+@media (max-width: 47.99em) {
+  .main {
+    overflow-x: hidden;
+  }
   .main:not([data-bleed]) {
     padding: var(--mantine-spacing-lg) var(--mantine-spacing-md);
   }
+}
+
+/* Phones: top row (team + actions), the page, then the bottom tab bar. Insets keep it clear of the notch and home indicator. */
+.shell[data-mobile] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  padding: calc(env(safe-area-inset-top) + var(--mantine-spacing-xs)) var(--mantine-spacing-md) var(--mantine-spacing-xs);
+  border-bottom: 1px solid var(--fbb-border);
+}
+
+.teamName {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.shell[data-mobile] .item {
+  width: rem(44px);
+  height: rem(44px);
 }
