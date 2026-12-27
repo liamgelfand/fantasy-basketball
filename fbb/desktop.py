@@ -424,6 +424,17 @@ def _hide_console_for_children() -> None:
         ctypes.WinDLL("user32").ShowWindow(ctypes.c_void_p(hwnd), 0)  # SW_HIDE
 
 
+def _enable_per_monitor_dpi() -> None:
+    """Render at the native resolution of whichever monitor the window is on. pywebview only asks for
+    system DPI awareness, which makes Windows stretch (and blur) the window on a monitor whose scaling
+    differs. The first setting in a process wins, so this must run before pywebview starts its GUI."""
+    set_context = ctypes.WinDLL("user32").SetProcessDpiAwarenessContext
+    set_context.argtypes = [ctypes.c_void_p]
+    set_context.restype = ctypes.c_int
+    if not set_context(-4):  # DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+        log.warning("Per-monitor DPI awareness not set; the window may look blurry on some monitors")
+
+
 def run() -> None:
     _setup_logging()
     if sys.platform == "win32":
@@ -438,6 +449,8 @@ def run() -> None:
             if not instance.wait(15):
                 log.warning("The previous copy is still running without a window; giving up")
                 return
+        if sys.platform == "win32":
+            _enable_per_monitor_dpi()
         import webview
 
         log.info("Starting %s", APP_NAME)
